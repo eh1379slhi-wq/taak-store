@@ -307,9 +307,23 @@
       <!-- Search, Sort & Filter Bar -->
       <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div class="md:col-span-4 relative">
+          <div class="md:col-span-3 relative">
             <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
             <input id="market-search" type="text" oninput="renderMarketplace()" placeholder="جستجوی کالا، برند، سایز یا #هشتگ..." class="w-full pr-10 pl-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-teal-600 focus:bg-white" />
+          </div>
+          <div class="md:col-span-2">
+            <select id="market-size" onchange="renderMarketplace()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-teal-600">
+              <option value="all">همه سایزها</option>
+              <option value="S">سایز S</option>
+              <option value="M">سایز M</option>
+              <option value="L">سایز L</option>
+              <option value="XL">سایز XL</option>
+              <option value="40">کفش ۴۰</option>
+              <option value="41">کفش ۴۱</option>
+              <option value="42">کفش ۴۲</option>
+              <option value="43">کفش ۴۳</option>
+              <option value="44">کفش ۴۴</option>
+            </select>
           </div>
           <div class="md:col-span-2">
             <select id="market-condition" onchange="renderMarketplace()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-teal-600">
@@ -319,11 +333,11 @@
               <option value="در حد نو">در حد نو</option>
             </select>
           </div>
-          <div class="md:col-span-3">
+          <div class="md:col-span-2">
             <select id="market-sort" onchange="renderMarketplace()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-teal-600 font-bold">
-              <option value="newest">مرتب‌سازی: جدیدترین‌ها</option>
-              <option value="price_asc">ارزان‌ترین تا گران‌ترین</option>
-              <option value="price_desc">گران‌ترین تا ارزان‌ترین</option>
+              <option value="newest">جدیدترین‌ها</option>
+              <option value="price_asc">ارزان‌ترین</option>
+              <option value="price_desc">گران‌ترین</option>
             </select>
           </div>
           <div class="md:col-span-3 flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
@@ -431,6 +445,12 @@
                 </div>
                 <button type="button" onclick="openCreateStoryModal()" class="text-xs bg-amber-400 hover:bg-amber-300 text-slate-950 px-3 py-1.5 rounded-xl font-extrabold cursor-pointer">
                   <i class="fa-solid fa-circle-plus ml-1"></i> استوری ۲۴ ساعته
+                </button>
+                <button type="button" onclick="exportSellerOrdersReport('text')" class="text-xs bg-slate-800 text-white px-3 py-1.5 rounded-xl font-bold cursor-pointer">
+                  کپی گزارش
+                </button>
+                <button type="button" onclick="exportSellerOrdersReport('csv')" class="text-xs bg-emerald-700 text-white px-3 py-1.5 rounded-xl font-bold cursor-pointer">
+                  خروجی CSV
                 </button>
                 <button type="button" onclick="logoutSeller()" class="text-xs text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-xl font-bold border border-rose-200 cursor-pointer">
                   خروج
@@ -680,7 +700,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: SUPPORT & ORDER TRACKING -->
+    <!-- TAB 4: SUPPORT, ORDER TRACKING & SHOP RATINGS -->
     <section id="tab-support" class="tab-panel hidden space-y-6">
       <div class="bg-gradient-to-l from-slate-900 to-teal-900 text-white rounded-3xl p-5 sm:p-6 shadow-md">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -742,6 +762,29 @@
           </form>
         </div>
       </div>
+
+      <!-- Buyer Shop Rating & Review Box -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+        <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-star text-amber-400"></i>
+          <span>ثبت امتیاز و نظر خریداران درباره غرفه‌های مهاباد</span>
+        </h3>
+        <form onsubmit="handleShopReviewSubmit(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <select id="rev-shop-select" required class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+            <option value="">انتخاب غرفه...</option>
+          </select>
+          <select id="rev-stars" class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
+            <option value="5">⭐⭐⭐⭐⭐ (۵ از ۵ - عالی)</option>
+            <option value="4">⭐⭐⭐⭐ (۴ از ۵ - خوب)</option>
+            <option value="3">⭐⭐⭐ (۳ از ۵ - متوسط)</option>
+            <option value="2">⭐⭐ (۲ از ۵ - ضعیف)</option>
+            <option value="1">⭐ (۱ از ۵ - نامناسب)</option>
+          </select>
+          <input id="rev-author" type="text" required placeholder="نام خریدار *" class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+          <button type="submit" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs py-2.5 rounded-xl cursor-pointer">ثبت امتیاز</button>
+          <input id="rev-comment" type="text" required placeholder="نظر کوتاه شما درباره کیفیت جنس، دقت سایز یا ارسال از مهاباد *" class="sm:col-span-4 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+        </form>
+      </div>
     </section>
 
     <!-- TAB 5: ADMIN PANEL -->
@@ -769,6 +812,7 @@
             <p class="text-xs text-slate-300">حساب تسویه فعال: احسان صلاحی • 6063731253273867</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="exportAllOrdersCsv()" class="bg-emerald-500 text-slate-950 font-extrabold text-xs px-3 py-1.5 rounded-xl cursor-pointer">خروجی CSV سفارش‌ها</button>
             <input id="new-admin-pin" type="password" inputmode="numeric" dir="ltr" placeholder="پین جدید..." class="w-28 px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white" />
             <button type="button" onclick="updateAdminPin()" class="bg-amber-400 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-xl cursor-pointer">تغییر رمز</button>
             <button type="button" onclick="lockAdmin()" class="bg-rose-600 text-white font-bold text-xs px-3 py-1.5 rounded-xl cursor-pointer">قفل پنل</button>
@@ -881,6 +925,19 @@
         </button>
       </div>
       <div id="cart-modal-body" class="p-5 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== ORDER RECEIPT MODAL ==================== -->
+  <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-black text-emerald-800"><i class="fa-solid fa-file-invoice ml-1.5"></i>رسید ثبت سفارش تاک استور</h3>
+        <button type="button" onclick="document.getElementById('receipt-modal').classList.add('hidden')" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="receipt-modal-body" class="space-y-2.5 text-xs"></div>
     </div>
   </div>
 
@@ -1002,6 +1059,7 @@
       orders: [],
       tickets: [],
       stories: [],
+      reviews: JSON.parse(localStorage.getItem('tak_store_reviews') || '[]'),
       favorites: JSON.parse(localStorage.getItem('tak_store_favorites') || '[]'),
       cart: JSON.parse(localStorage.getItem('tak_store_cart') || '[]'),
       discountPercent: 0,
@@ -1071,6 +1129,108 @@
       } else {
         copyText(shareText, 'متن و لینک کالا کپی شد!');
       }
+    }
+
+    // SHOP RATINGS & REVIEWS
+    function getShopRatingSummary(shopId) {
+      const list = state.reviews.filter(r => String(r.shop_id) === String(shopId));
+      if (!list.length) return { avg: null, count: 0, comments: [] };
+      const sum = list.reduce((acc, item) => acc + Number(item.stars || 5), 0);
+      return {
+        avg: (sum / list.length).toFixed(1),
+        count: list.length,
+        comments: list.slice(0, 3)
+      };
+    }
+
+    function populateReviewShopSelect() {
+      const sel = document.getElementById('rev-shop-select');
+      if (!sel) return;
+      sel.innerHTML = `<option value="">انتخاب غرفه...</option>` + state.shops.map(s =>
+        `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} (${escapeHtml(s.owner_name)})</option>`
+      ).join('');
+    }
+
+    function handleShopReviewSubmit(e) {
+      e.preventDefault();
+      const shopId = document.getElementById('rev-shop-select').value;
+      if (!shopId) return;
+      const review = {
+        id: 'rev_' + Date.now(),
+        shop_id: shopId,
+        stars: Number(document.getElementById('rev-stars').value),
+        author: document.getElementById('rev-author').value.trim(),
+        comment: document.getElementById('rev-comment').value.trim(),
+        created_at: new Date().toISOString()
+      };
+      state.reviews.unshift(review);
+      localStorage.setItem('tak_store_reviews', JSON.stringify(state.reviews));
+      document.getElementById('rev-author').value = '';
+      document.getElementById('rev-comment').value = '';
+      renderMarketplace();
+      renderVerifiedShops();
+      showToast('امتیاز و نظر شما با موفقیت ثبت شد ⭐');
+    }
+
+    // ORDER RECEIPT & POSTAL TRACKING
+    function showOrderReceipt(receiptData) {
+      const body = document.getElementById('receipt-modal-body');
+      const textSummary = `رسید سفارش تاک استور\nکد پیگیری: ${receiptData.trackingCode}\nخریدار: ${receiptData.buyerName} (${receiptData.buyerCity})\nمبلغ: ${formatPrice(receiptData.amount)} تومان\nکالا/اقلام: ${receiptData.itemsSummary}`;
+      body.innerHTML = `
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-1.5 text-slate-800">
+          <div class="flex justify-between"><span>کد پیگیری واریز:</span><strong class="text-indigo-700">${escapeHtml(receiptData.trackingCode)}</strong></div>
+          <div class="flex justify-between"><span>نام خریدار:</span><strong>${escapeHtml(receiptData.buyerName)}</strong></div>
+          <div class="flex justify-between"><span>شهر مقصد:</span><strong>${escapeHtml(receiptData.buyerCity)}</strong></div>
+          <div class="flex justify-between"><span>مبلغ کل:</span><strong class="text-teal-800">${formatPrice(receiptData.amount)} تومان</strong></div>
+          <div class="pt-1 border-t border-emerald-200 text-[11px] text-slate-600">اقلام: ${escapeHtml(receiptData.itemsSummary)}</div>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="copyText(${JSON.stringify(textSummary)}, 'رسید سفارش کپی شد!')" class="flex-1 bg-teal-700 text-white font-extrabold py-2.5 rounded-xl cursor-pointer">کپی متن رسید</button>
+          <button type="button" onclick="document.getElementById('receipt-modal').classList.add('hidden')" class="px-4 bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl cursor-pointer">بستن</button>
+        </div>
+      `;
+      document.getElementById('receipt-modal').classList.remove('hidden');
+    }
+
+    // CSV & TEXT REPORT EXPORTS
+    function downloadCsvFile(filename, headers, rows) {
+      const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const csvLines = [headers.map(escapeCsv).join(','), ...rows.map(r => r.map(escapeCsv).join(','))];
+      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportSellerOrdersReport(mode = 'text') {
+      const shop = state.activeSellerShop;
+      if (!shop) return;
+      const myOrders = state.orders.filter(o => o.shop_id === shop.id);
+      if (mode === 'csv') {
+        downloadCsvFile(
+          `tak-store-orders-${shop.id}.csv`,
+          ['خریدار', 'موبایل', 'شهر', 'آدرس', 'مبلغ (تومان)', 'کد واریز', 'وضعیت'],
+          myOrders.map(o => [o.buyer_name, o.buyer_phone, o.buyer_city, o.buyer_address, o.amount, o.tracking_code, o.order_status])
+        );
+        showToast('فایل CSV سفارش‌های غرفه دانلود شد.');
+        return;
+      }
+      const txt = myOrders.length
+        ? myOrders.map((o, i) => `${i + 1}. ${o.buyer_name} | ${o.buyer_city} | ${formatPrice(o.amount)} ت | کد: ${o.tracking_code || '-'}`).join('\n')
+        : 'هنوز سفارشی ثبت نشده است.';
+      copyText(txt, 'گزارش متنی سفارش‌های غرفه کپی شد!');
+    }
+
+    function exportAllOrdersCsv() {
+      downloadCsvFile(
+        'tak-store-all-orders.csv',
+        ['شناسه سفارش', 'خریدار', 'موبایل', 'شهر', 'آدرس', 'مبلغ (تومان)', 'کد پیگیری', 'پرداخت', 'ارسال'],
+        state.orders.map(o => [o.id, o.buyer_name, o.buyer_phone, o.buyer_city, o.buyer_address, o.amount, o.tracking_code, o.payment_status, o.order_status])
+      );
+      showToast('فایل CSV کل سفارش‌ها دانلود شد.');
     }
 
     function toggleFavorite(productId) {
@@ -1223,15 +1383,19 @@
         return p ? `${p.title} (${toPersianDigits(c.qty)}x)` : '';
       }).filter(Boolean).join('، ');
 
+      const buyerName = document.getElementById('cart-buyer-name').value.trim();
+      const buyerCity = document.getElementById('cart-buyer-city').value.trim();
+      const trackingCode = document.getElementById('cart-tracking-code').value.trim();
+
       const payload = {
         product_id: firstProdId,
         shop_id: firstShopId || null,
-        buyer_name: document.getElementById('cart-buyer-name').value.trim(),
+        buyer_name: buyerName,
         buyer_phone: document.getElementById('cart-buyer-phone').value.trim(),
-        buyer_city: document.getElementById('cart-buyer-city').value.trim(),
+        buyer_city: buyerCity,
         buyer_address: `${document.getElementById('cart-buyer-address').value.trim()} | اقلام سبد: ${summaryNames}`,
         amount: totalAmount,
-        tracking_code: document.getElementById('cart-tracking-code').value.trim(),
+        tracking_code: trackingCode,
         payment_status: 'submitted',
         order_status: 'new'
       };
@@ -1248,7 +1412,13 @@
       localStorage.setItem('tak_store_cart', '[]');
       updateCartBadge();
       document.getElementById('cart-modal').classList.add('hidden');
-      showToast('سفارش سبد خرید شما با موفقیت ثبت شد!');
+      showOrderReceipt({
+        trackingCode,
+        buyerName,
+        buyerCity,
+        amount: totalAmount,
+        itemsSummary: summaryNames
+      });
       await syncAllData(false);
     }
 
@@ -1656,6 +1826,7 @@
           }
         }
 
+        populateReviewShopSelect();
         renderStoriesBar();
         renderTrendingHashtags();
         renderMarketplace();
@@ -1700,7 +1871,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // 9. TAB 1: MARKETPLACE RENDERING, SORTING, HASHTAGS, DIRECT MESSAGE & SAFE ORDER FLOW
+    // 9. TAB 1: MARKETPLACE RENDERING, SIZE/PRICE FILTERS, SIMILAR PRODUCTS & ORDER FLOW
     function renderTrendingHashtags() {
       const container = document.getElementById('trending-hashtags');
       const tagCounts = {};
@@ -1750,6 +1921,7 @@
     function renderMarketplace() {
       const grid = document.getElementById('marketplace-grid');
       const query = (document.getElementById('market-search').value || '').trim().toLowerCase();
+      const sizeFilter = document.getElementById('market-size').value;
       const condFilter = document.getElementById('market-condition').value;
       const sortBy = document.getElementById('market-sort').value;
       const maxPriceVal = Number(document.getElementById('market-max-price').value || 0);
@@ -1763,6 +1935,7 @@
         if (state.favoritesOnly && !state.favorites.includes(p.id)) return false;
         if (state.selectedShopFilter && p.shop_id !== state.selectedShopFilter) return false;
         if (state.selectedCategory !== 'all' && p.category !== state.selectedCategory) return false;
+        if (sizeFilter !== 'all' && !String(p.size || '').toLowerCase().includes(sizeFilter.toLowerCase())) return false;
         if (condFilter !== 'all' && p.condition !== condFilter) return false;
         if (maxPriceVal > 0 && Number(p.price) > maxPriceVal) return false;
         if (verifiedOnly && (!shop || !shop.is_verified)) return false;
@@ -1801,6 +1974,7 @@
 
       grid.innerHTML = filtered.map(p => {
         const shop = shopMap[p.shop_id];
+        const rating = shop ? getShopRatingSummary(shop.id) : { avg: null, count: 0 };
         const hasDiscount = p.original_price && Number(p.original_price) > Number(p.price);
         const discountPct = hasDiscount ? Math.round(((p.original_price - p.price) / p.original_price) * 100) : 0;
         const isFav = state.favorites.includes(p.id);
@@ -1832,11 +2006,14 @@
                 </div>
                 ${specialBadge ? `<div class="inline-block bg-amber-100 text-amber-900 text-[10px] font-extrabold px-2 py-0.5 rounded-md">⚡ ${escapeHtml(specialBadge)}</div>` : ''}
                 <h3 class="text-sm font-extrabold text-slate-900 line-clamp-1">${formatWithHashtags(p.title)}</h3>
-                <div class="flex items-center gap-1.5 text-[11px] text-slate-600">
-                  <i class="fa-solid fa-store text-slate-400"></i>
-                  <span class="truncate font-semibold">${shop ? escapeHtml(shop.name) : 'غرفه مهاباد'}</span>
-                  ${shop && shop.is_verified ? `<span class="text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded-md text-[10px] font-extrabold shrink-0"><i class="fa-solid fa-circle-check ml-0.5"></i>غرفه تاییدشده</span>` : ''}
+                <div class="flex items-center justify-between gap-1.5 text-[11px] text-slate-600">
+                  <div class="flex items-center gap-1 min-w-0">
+                    <i class="fa-solid fa-store text-slate-400 shrink-0"></i>
+                    <span class="truncate font-semibold">${shop ? escapeHtml(shop.name) : 'غرفه مهاباد'}</span>
+                  </div>
+                  ${rating.avg ? `<span class="text-amber-600 font-extrabold shrink-0">⭐ ${toPersianDigits(rating.avg)}</span>` : ''}
                 </div>
+                ${shop && shop.is_verified ? `<div><span class="text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold inline-block"><i class="fa-solid fa-circle-check ml-0.5"></i>غرفه تاییدشده</span></div>` : ''}
               </div>
             </div>
 
@@ -1861,7 +2038,12 @@
       const p = state.products.find(item => item.id === productId);
       if (!p) return;
       const shop = state.shops.find(s => s.id === p.shop_id);
+      const rating = shop ? getShopRatingSummary(shop.id) : { avg: null, count: 0, comments: [] };
       const cleanDesc = (p.description || '').replace(/\[برچسب:.*?\]/g, '').trim();
+
+      const similarProducts = state.products
+        .filter(item => item.id !== p.id && !item.is_sold && (item.category === p.category || item.shop_id === p.shop_id))
+        .slice(0, 3);
 
       const body = document.getElementById('product-modal-body');
       body.innerHTML = `
@@ -1884,10 +2066,15 @@
         ${shop ? `
           <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 text-xs space-y-2">
             <div class="flex items-center justify-between font-extrabold text-emerald-950">
-              <span>غرفه عرضه‌کننده: ${escapeHtml(shop.name)}</span>
+              <span>غرفه عرضه‌کننده: ${escapeHtml(shop.name)} ${rating.avg ? `<span class="text-amber-600">⭐ ${toPersianDigits(rating.avg)} (${toPersianDigits(rating.count)} نظر)</span>` : ''}</span>
               <span>${shop.is_verified ? '✅ تاییدشده تاک استور' : '⏳ در انتظار تایید هویت'}</span>
             </div>
             <div class="text-emerald-800">آدرس مغازه: ${escapeHtml(shop.address)} | مدیریت: ${escapeHtml(shop.owner_name)}</div>
+            ${rating.comments.length ? `
+              <div class="bg-white/80 rounded-xl p-2 space-y-1 text-[11px] text-slate-700">
+                ${rating.comments.map(c => `<div>⭐ ${toPersianDigits(c.stars)} — <strong>${escapeHtml(c.author)}:</strong> ${escapeHtml(c.comment)}</div>`).join('')}
+              </div>
+            ` : ''}
             <button type="button" onclick="document.getElementById('direct-chat-box').classList.toggle('hidden')" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-3 py-1.5 rounded-xl text-[11px] cursor-pointer">
               <i class="fa-solid fa-comment-dots ml-1"></i> ارسال پیام مستقیم به غرفه‌دار (سوال درباره سایز/عکس)
             </button>
@@ -1909,7 +2096,7 @@
             این کالا قبلاً فروخته شده است.
           </div>
         ` : `
-          <form onsubmit="handleOrderSubmit(event, '${p.id}', '${p.shop_id || ''}', ${Number(p.price)})" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+          <form onsubmit="handleOrderSubmit(event, '${p.id}', '${p.shop_id || ''}', ${Number(p.price)}, '${escapeHtml(p.title)}')" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
             <div class="text-xs font-black text-slate-900">تکمیل اطلاعات خرید و ارسال سراسری</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input id="ord-buyer-name" type="text" required placeholder="نام و نام خانوادگی خریدار *" class="px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs" />
@@ -1936,6 +2123,21 @@
             </button>
           </form>
         `}
+
+        ${similarProducts.length ? `
+          <div class="space-y-2 pt-2 border-t border-slate-100">
+            <div class="text-xs font-black text-slate-800">کالاهای مشابه پیشنهادی</div>
+            <div class="grid grid-cols-3 gap-2.5">
+              ${similarProducts.map(sim => `
+                <button type="button" onclick="openProductModal('${sim.id}')" class="text-right bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl p-2 transition cursor-pointer">
+                  <img src="${escapeHtml(sim.image_url)}" class="w-full h-20 object-cover rounded-lg mb-1.5" />
+                  <div class="text-[11px] font-extrabold text-slate-900 truncate">${escapeHtml(sim.title)}</div>
+                  <div class="text-[10px] font-bold text-teal-700">${formatPrice(sim.price)} ت</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
       `;
 
       document.getElementById('product-modal').classList.remove('hidden');
@@ -1967,17 +2169,21 @@
       showToast('پیام مستقیم شما برای غرفه‌دار ارسال شد! پاسخ را از بخش «پیگیری» ببینید.');
     }
 
-    async function handleOrderSubmit(e, productId, shopId, amount) {
+    async function handleOrderSubmit(e, productId, shopId, amount, productTitle) {
       e.preventDefault();
+      const buyerName = document.getElementById('ord-buyer-name').value.trim();
+      const buyerCity = document.getElementById('ord-buyer-city').value.trim();
+      const trackingCode = document.getElementById('ord-tracking-code').value.trim();
+
       const payload = {
         product_id: productId,
         shop_id: shopId || null,
-        buyer_name: document.getElementById('ord-buyer-name').value.trim(),
+        buyer_name: buyerName,
         buyer_phone: document.getElementById('ord-buyer-phone').value.trim(),
-        buyer_city: document.getElementById('ord-buyer-city').value.trim(),
+        buyer_city: buyerCity,
         buyer_address: document.getElementById('ord-buyer-address').value.trim(),
         amount: amount,
-        tracking_code: document.getElementById('ord-tracking-code').value.trim(),
+        tracking_code: trackingCode,
         payment_status: 'submitted',
         order_status: 'new'
       };
@@ -1989,7 +2195,13 @@
       }
 
       closeProductModal();
-      showToast('سفارش شما با موفقیت در تاک استور ثبت شد!');
+      showOrderReceipt({
+        trackingCode,
+        buyerName,
+        buyerCity,
+        amount,
+        itemsSummary: productTitle
+      });
       await syncAllData(false);
     }
 
@@ -2010,12 +2222,13 @@
 
       grid.innerHTML = verifiedShops.map(s => {
         const count = state.products.filter(p => p.shop_id === s.id).length;
+        const rating = getShopRatingSummary(s.id);
         return `
           <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-xs">
             <div class="flex items-start justify-between gap-2">
               <div>
                 <h3 class="text-base font-black text-slate-900">${escapeHtml(s.name)}</h3>
-                <div class="text-xs text-slate-500 mt-0.5">مدیریت: ${escapeHtml(s.owner_name)}</div>
+                <div class="text-xs text-slate-500 mt-0.5">مدیریت: ${escapeHtml(s.owner_name)} ${rating.avg ? `• ⭐ ${toPersianDigits(rating.avg)} (${toPersianDigits(rating.count)} نظر)` : ''}</div>
               </div>
               <span class="bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold px-2.5 py-1 rounded-full shrink-0">
                 <i class="fa-solid fa-circle-check ml-1"></i>تاییدشده
@@ -2218,18 +2431,43 @@
       if (myOrders.length === 0) {
         ordContainer.innerHTML = `<div class="text-center py-5 text-xs text-slate-400">هنوز سفارشی برای این غرفه ثبت نشده است.</div>`;
       } else {
-        ordContainer.innerHTML = myOrders.map(o => `
-          <div class="border border-slate-200 rounded-2xl p-3.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50">
-            <div>
-              <div class="font-extrabold text-slate-900">خریدار: ${escapeHtml(o.buyer_name)} (${escapeHtml(o.buyer_city)})</div>
-              <div class="text-slate-600 mt-0.5">موبایل: <span dir="ltr">${escapeHtml(o.buyer_phone)}</span> • آدرس: ${escapeHtml(o.buyer_address)}</div>
+        ordContainer.innerHTML = myOrders.map(o => {
+          const postCode = (o.buyer_address && o.buyer_address.includes('[کد مرسوله:'))
+            ? o.buyer_address.match(/\[کد مرسوله:(.*?)\]/)?.[1] || ''
+            : '';
+          return `
+            <div class="border border-slate-200 rounded-2xl p-3.5 text-xs space-y-2 bg-slate-50">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div class="font-extrabold text-slate-900">خریدار: ${escapeHtml(o.buyer_name)} (${escapeHtml(o.buyer_city)})</div>
+                  <div class="text-slate-600 mt-0.5">موبایل: <span dir="ltr">${escapeHtml(o.buyer_phone)}</span> • آدرس: ${escapeHtml(o.buyer_address)}</div>
+                </div>
+                <div class="text-left">
+                  <div class="font-black text-teal-800">${formatPrice(o.amount)} تومان</div>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-bold">${o.order_status === 'shipped' ? 'ارسال‌شده' : 'سفارش جدید'}</span>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <input id="post-code-${o.id}" type="text" value="${escapeHtml(postCode)}" placeholder="ثبت کد مرسوله پستی..." class="flex-1 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs" />
+                <button type="button" onclick="saveOrderPostCode('${o.id}', ${JSON.stringify(o.buyer_address || '')})" class="bg-teal-700 text-white font-bold px-3 py-1.5 rounded-xl cursor-pointer">ثبت ارسال</button>
+              </div>
             </div>
-            <div class="text-left">
-              <div class="font-black text-teal-800">${formatPrice(o.amount)} تومان</div>
-              <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-bold">${o.order_status === 'shipped' ? 'ارسال‌شده' : 'سفارش جدید'}</span>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
+      }
+    }
+
+    async function saveOrderPostCode(orderId, currentAddress) {
+      const codeVal = document.getElementById(`post-code-${orderId}`).value.trim();
+      const baseAddr = String(currentAddress || '').replace(/\[کد مرسوله:.*?\]/g, '').trim();
+      const updatedAddr = codeVal ? `${baseAddr} [کد مرسوله:${codeVal}]` : baseAddr;
+      const { error } = await db.from('orders').update({
+        buyer_address: updatedAddr,
+        order_status: 'shipped'
+      }).eq('id', orderId);
+      if (!error) {
+        await syncAllData(false);
+        showToast('کد مرسوله و وضعیت ارسال ثبت شد.');
       }
     }
 
