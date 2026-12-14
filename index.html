@@ -79,6 +79,7 @@
       color: #0f172a;
       padding-top: env(safe-area-inset-top);
       padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
     @media (min-width: 768px) {
       body {
@@ -108,6 +109,55 @@
     }
     .live-dot {
       animation: pulseDot 2s infinite ease-in-out;
+    }
+
+    /* Story Gradient Ring */
+    .story-ring {
+      background: linear-gradient(45deg, #f59e0b, #10b981, #0d9488);
+      padding: 2.5px;
+    }
+    .story-ring-seen {
+      background: #cbd5e1;
+      padding: 2px;
+    }
+
+    /* Dark Mode Overrides */
+    body.dark-mode, html.dark-mode {
+      background-color: #0b1120 !important;
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode header,
+    body.dark-mode footer,
+    body.dark-mode .mobile-bottom-nav {
+      background-color: rgba(15, 23, 42, 0.95) !important;
+      border-color: #1e293b !important;
+    }
+    body.dark-mode .bg-white {
+      background-color: #111827 !important;
+      border-color: #1f2937 !important;
+    }
+    body.dark-mode .bg-slate-50,
+    body.dark-mode .bg-slate-100 {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode .text-slate-900,
+    body.dark-mode .text-slate-800 {
+      color: #f8fafc !important;
+    }
+    body.dark-mode .text-slate-700,
+    body.dark-mode .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    body.dark-mode .text-slate-500 {
+      color: #94a3b8 !important;
+    }
+    body.dark-mode input,
+    body.dark-mode select,
+    body.dark-mode textarea {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
     }
   </style>
 </head>
@@ -178,12 +228,23 @@
         </nav>
 
         <!-- Right Controls -->
-        <div class="flex items-center gap-2">
-          <div id="cloud-status-pill" class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-1.5 rounded-xl text-[11px] font-bold max-w-[220px] truncate">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <div id="cloud-status-pill" class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-1.5 rounded-xl text-[11px] font-bold max-w-[180px] truncate">
             <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 live-dot shrink-0"></span>
-            <span id="cloud-status-text" class="hidden sm:inline truncate">متصل به سرور زنده تاک استور</span>
-            <span id="cloud-status-short" class="sm:hidden truncate">آنلاین</span>
+            <span id="cloud-status-text" class="hidden lg:inline truncate">متصل به سرور زنده</span>
+            <span id="cloud-status-short" class="lg:hidden truncate">آنلاین</span>
           </div>
+
+          <!-- Notifications Bell -->
+          <button type="button" onclick="openNotificationsModal()" title="اعلانات و رویدادهای جدید" class="relative w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition cursor-pointer shrink-0">
+            <i class="fa-solid fa-bell text-xs"></i>
+            <span id="notif-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center">۰</span>
+          </button>
+
+          <!-- Dark / Light Mode Toggle -->
+          <button type="button" onclick="toggleDarkMode()" title="تغییر حالت شب و روز" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition cursor-pointer shrink-0">
+            <i id="theme-icon" class="fa-solid fa-moon text-xs"></i>
+          </button>
 
           <button type="button" onclick="syncAllData(true)" title="به‌روزرسانی زنده اطلاعات" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition cursor-pointer shrink-0">
             <i id="sync-icon" class="fa-solid fa-arrows-rotate text-xs"></i>
@@ -202,6 +263,22 @@
 
     <!-- TAB 1: MARKETPLACE -->
     <section id="tab-market" class="tab-panel space-y-5">
+
+      <!-- 24-HOUR SHOP STORIES BAR -->
+      <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-xs">
+        <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center gap-1.5 text-xs font-black text-slate-800">
+            <span class="w-2 h-2 rounded-full bg-amber-500 live-dot"></span>
+            <span>استوری‌های ۲۴ ساعته غرفه‌ها (بار جدید و حراج لحظه‌ای)</span>
+          </div>
+          <button type="button" onclick="openCreateStoryModal()" class="text-[11px] font-bold text-teal-700 hover:text-teal-800 bg-teal-50 px-2.5 py-1 rounded-lg cursor-pointer">
+            <i class="fa-solid fa-plus ml-1"></i> ثبت استوری غرفه
+          </button>
+        </div>
+        <div id="stories-bar" class="flex items-center gap-3.5 overflow-x-auto no-scrollbar py-1"></div>
+      </div>
+
+      <!-- Hero Banner -->
       <div class="bg-gradient-to-l from-teal-900 via-teal-800 to-slate-900 rounded-3xl p-5 sm:p-7 text-white shadow-lg relative overflow-hidden">
         <div class="relative z-10 max-w-2xl space-y-3">
           <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-xs px-3 py-1 rounded-full text-xs font-semibold text-teal-100">
@@ -230,7 +307,7 @@
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div class="md:col-span-5 relative">
             <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-            <input id="market-search" type="text" oninput="renderMarketplace()" placeholder="جستجوی نام کالا، برند، سایز (مثلاً: کاپشن گورتکس، کتونی ۴۲)..." class="w-full pr-10 pl-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-teal-600 focus:bg-white" />
+            <input id="market-search" type="text" oninput="renderMarketplace()" placeholder="جستجوی کالا، برند، سایز یا #هشتگ (مثلاً: #گورتکس، کتونی ۴۲)..." class="w-full pr-10 pl-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-teal-600 focus:bg-white" />
           </div>
           <div class="md:col-span-3">
             <select id="market-condition" onchange="renderMarketplace()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-teal-600">
@@ -246,10 +323,13 @@
               <span>فقط غرفه‌های تاییدشده</span>
             </label>
             <button id="clear-shop-filter-btn" type="button" onclick="clearShopFilter()" class="hidden text-[11px] bg-rose-100 text-rose-700 px-2.5 py-1 rounded-lg font-bold cursor-pointer">
-              حذف فیلتر غرفه ×
+              حذف فیلتر ×
             </button>
           </div>
         </div>
+
+        <!-- Trending Hashtags Bar -->
+        <div id="trending-hashtags" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]"></div>
 
         <!-- Category Pills -->
         <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
@@ -324,11 +404,14 @@
                 </div>
                 <p id="active-shop-meta" class="text-xs text-slate-500"></p>
               </div>
-              <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 px-4 py-3 rounded-2xl">
+              <div class="flex flex-wrap items-center gap-2.5 bg-slate-50 border border-slate-200 px-4 py-3 rounded-2xl">
                 <div>
                   <div class="text-[11px] text-slate-500 font-semibold">سقف مجاز ثبت کالا</div>
                   <div id="active-shop-quota" class="text-sm font-black text-teal-800"></div>
                 </div>
+                <button type="button" onclick="openCreateStoryModal()" class="text-xs bg-amber-400 hover:bg-amber-300 text-slate-950 px-3 py-1.5 rounded-xl font-extrabold cursor-pointer">
+                  <i class="fa-solid fa-circle-plus ml-1"></i> استوری ۲۴ ساعته
+                </button>
                 <button type="button" onclick="logoutSeller()" class="text-xs text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-xl font-bold border border-rose-200 cursor-pointer">
                   خروج
                 </button>
@@ -345,7 +428,7 @@
             <form id="add-product-form" onsubmit="handleAddProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">عنوان کالا *</label>
-                <input id="prod-title" type="text" required placeholder="مثلاً: کاپشن پر نورث فیس اصل" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-teal-600" />
+                <input id="prod-title" type="text" required placeholder="مثلاً: کاپشن پر نورث فیس اصل #گورتکس" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-teal-600" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">دسته‌بندی *</label>
@@ -372,15 +455,17 @@
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">قیمت فروش (تومان) *</label>
-                <input id="prod-price" type="number" min="1000" step="1000" dir="ltr" required placeholder="1850000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-left focus:outline-none focus:border-teal-600" />
+                <input id="prod-price" type="number" min="1000" step="1000" dir="ltr" required oninput="updateLivePricePreview(this.value, 'prod-price-preview')" placeholder="1850000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-left focus:outline-none focus:border-teal-600" />
+                <div id="prod-price-preview" class="text-[11px] font-extrabold text-teal-700 mt-1 h-4"></div>
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">قیمت قبل تخفیف (اختیاری - تومان)</label>
-                <input id="prod-original-price" type="number" min="1000" step="1000" dir="ltr" placeholder="2400000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-left focus:outline-none focus:border-teal-600" />
+                <input id="prod-original-price" type="number" min="1000" step="1000" dir="ltr" oninput="updateLivePricePreview(this.value, 'prod-orig-preview')" placeholder="2400000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-left focus:outline-none focus:border-teal-600" />
+                <div id="prod-orig-preview" class="text-[11px] font-bold text-slate-400 mt-1 h-4"></div>
               </div>
               <div class="sm:col-span-2">
-                <label class="block text-xs font-bold text-slate-700 mb-1">توضیحات کامل کالا (جنس، رنگ، بدون زدگی و...)</label>
-                <input id="prod-desc" type="text" placeholder="توضیح صادقانه درباره وضعیت پارچه، زیپ، کفی و..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-teal-600" />
+                <label class="block text-xs font-bold text-slate-700 mb-1">توضیحات کامل و #هشتگ‌ها (مثلاً: #استوک_اروپا #ضدآب)</label>
+                <input id="prod-desc" type="text" placeholder="توضیح صادقانه درباره وضعیت پارچه، زیپ، کفی و هشتگ‌های مرتبط..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-teal-600" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">تصویر کالا *</label>
@@ -392,6 +477,15 @@
                 </button>
               </div>
             </form>
+          </div>
+
+          <!-- Seller's Direct Messages from Buyers -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+            <h4 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-comments text-sky-600"></i>
+              <span>گفتگوها و پیام‌های مستقیم خریداران (دایرکت)</span>
+            </h4>
+            <div id="seller-dm-list" class="space-y-3"></div>
           </div>
 
           <!-- Seller's Own Products List -->
@@ -583,7 +677,7 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
           <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
             <i class="fa-solid fa-truck-fast text-teal-700"></i>
-            <span>پیگیری سفارش‌ها و پاسخ تیکت‌ها</span>
+            <span>پیگیری سفارش‌ها، پیام‌های مستقیم و تیکت‌ها</span>
           </h3>
           <form onsubmit="handleLookupByPhone(event)" class="flex gap-2">
             <input id="lookup-phone" type="tel" dir="ltr" required placeholder="شماره موبایل خود را وارد کنید..." class="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-left focus:outline-none focus:border-teal-600" />
@@ -592,7 +686,7 @@
             </button>
           </form>
           <div id="lookup-results" class="space-y-3">
-            <div class="text-center py-8 text-xs text-slate-400">شماره موبایل خود را وارد کنید تا وضعیت سفارش‌ها و پاسخ پشتیبانی نمایش داده شود.</div>
+            <div class="text-center py-8 text-xs text-slate-400">شماره موبایل خود را وارد کنید تا وضعیت سفارش‌ها، پاسخ غرفه‌دارها و تیکت‌ها نمایش داده شود.</div>
           </div>
         </div>
 
@@ -748,16 +842,72 @@
     </button>
   </nav>
 
-  <!-- ==================== PRODUCT DETAIL & SAFE ORDER MODAL ==================== -->
+  <!-- ==================== PRODUCT DETAIL, DIRECT CHAT & ORDER MODAL ==================== -->
   <div id="product-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200">
       <div class="sticky top-0 bg-white/95 backdrop-blur-xs px-5 py-3.5 border-b border-slate-100 flex items-center justify-between z-10">
-        <h3 class="text-sm sm:text-base font-black text-slate-900">مشخصات کالا و ثبت سفارش مستقیم</h3>
+        <h3 class="text-sm sm:text-base font-black text-slate-900">مشخصات کالا، گفتگو با غرفه و ثبت سفارش</h3>
         <button type="button" onclick="closeProductModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       <div id="product-modal-body" class="p-5 space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== STORY VIEWER & CREATOR MODALS ==================== -->
+  <div id="story-viewer-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-slate-900 text-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-white/15">
+      <div class="p-3.5 flex items-center justify-between border-b border-white/10">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-teal-600 flex items-center justify-center font-black text-sm">
+            <i class="fa-solid fa-store"></i>
+          </div>
+          <div>
+            <div id="sv-shop-name" class="text-xs font-black"></div>
+            <div id="sv-time" class="text-[10px] text-slate-400"></div>
+          </div>
+        </div>
+        <button type="button" onclick="document.getElementById('story-viewer-modal').classList.add('hidden')" class="w-8 h-8 rounded-xl bg-white/10 text-white flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="sv-content" class="p-4 space-y-3 text-center"></div>
+    </div>
+  </div>
+
+  <div id="story-create-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-black text-slate-900">انتشار استوری ۲۴ ساعته غرفه</h3>
+        <button type="button" onclick="document.getElementById('story-create-modal').classList.add('hidden')" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="handleCreateStory(event)" class="space-y-3">
+        <p class="text-xs text-slate-500">اطلاع‌رسانی بار جدید، حراج امروز یا کد تخفیف به خریداران (حذف خودکار پس از ۲۴ ساعت):</p>
+        <textarea id="story-caption-input" rows="3" required placeholder="مثلاً: 🔥 بار جدید کتونی اورجینال سایز ۴۱ تا ۴۴ رسید! تحویل فوری مهاباد و ارسال به سراسر کشور..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs"></textarea>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">تصویر استوری (اختیاری)</label>
+          <input id="story-image-input" type="file" accept="image/*" class="w-full text-xs file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-teal-700 file:text-white file:font-bold cursor-pointer" />
+        </div>
+        <button id="submit-story-btn" type="submit" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-xs py-3 rounded-xl cursor-pointer">
+          انتشار استوری ۲۴ ساعته
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== NOTIFICATIONS MODAL ==================== -->
+  <div id="notifications-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full max-h-[80vh] overflow-y-auto p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-black text-slate-900">اعلانات و تازه‌های تاک استور</h3>
+        <button type="button" onclick="document.getElementById('notifications-modal').classList.add('hidden')" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="notifications-list" class="space-y-2.5 text-xs"></div>
     </div>
   </div>
 
@@ -809,13 +959,16 @@
       products: [],
       orders: [],
       tickets: [],
+      stories: [],
+      directMessages: [],
       selectedCategory: 'all',
       selectedShopFilter: null,
       activeSellerShop: null,
       savedSellerPhone: localStorage.getItem('tak_store_seller_phone') || '',
       adminUnlocked: false,
       adminPin: localStorage.getItem('tak_store_admin_pin') || '1234',
-      deferredInstallPrompt: null
+      deferredInstallPrompt: null,
+      darkMode: localStorage.getItem('tak_store_dark_mode') === 'true'
     };
 
     // 3. HELPER UTILITIES
@@ -829,6 +982,13 @@
       return toPersianDigits(n.toLocaleString('en-US'));
     }
 
+    function updateLivePricePreview(val, targetId) {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      const num = Number(val);
+      el.textContent = num > 0 ? `${formatPrice(num)} تومان` : '';
+    }
+
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -836,6 +996,41 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    // Parse #hashtags in text into clickable filter chips
+    function formatWithHashtags(text) {
+      const escaped = escapeHtml(text);
+      return escaped.replace(/(^|\s)(#[\u0600-\u06FFa-zA-Z0-9_]+)/g, (match, space, tag) => {
+        return `${space}<button type="button" onclick="searchByHashtag('${tag}')" class="text-teal-600 hover:underline font-extrabold cursor-pointer">${tag}</button>`;
+      });
+    }
+
+    function searchByHashtag(tag) {
+      const searchInput = document.getElementById('market-search');
+      searchInput.value = tag;
+      closeProductModal();
+      switchTab('market');
+      renderMarketplace();
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      localStorage.setItem('tak_store_dark_mode', state.darkMode);
+      applyDarkMode();
+    }
+
+    function applyDarkMode() {
+      const icon = document.getElementById('theme-icon');
+      if (state.darkMode) {
+        document.documentElement.classList.add('dark-mode');
+        document.body.classList.add('dark-mode');
+        if (icon) icon.className = 'fa-solid fa-sun text-amber-400 text-xs';
+      } else {
+        document.documentElement.classList.remove('dark-mode');
+        document.body.classList.remove('dark-mode');
+        if (icon) icon.className = 'fa-solid fa-moon text-xs';
+      }
     }
 
     function showToast(message, type = 'success') {
@@ -875,7 +1070,7 @@
       document.getElementById('image-lightbox').classList.remove('hidden');
     }
 
-    // 4. STANDARD PWA SETUP (CONNECTS TO ./sw.js AND ./manifest.json)
+    // 4. STANDARD PWA SETUP
     function initPWA() {
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       if (isStandalone) {
@@ -903,9 +1098,7 @@
 
       document.getElementById('pwa-install-btn').addEventListener('click', triggerInstallOrGuide);
 
-      window.addEventListener('online', () => {
-        syncAllData(false);
-      });
+      window.addEventListener('online', () => syncAllData(false));
       window.addEventListener('offline', () => {
         updateConnectionBadge(false, 'اتصال اینترنت قطع است');
         showToast('اتصال اینترنت قطع شد. حالت آفلاین فعال است.', 'warning');
@@ -931,11 +1124,11 @@
       const statusShort = document.getElementById('cloud-status-short');
       if (isOnline) {
         statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 live-dot shrink-0';
-        statusText.textContent = 'متصل به سرور زنده تاک استور';
+        statusText.textContent = 'متصل به سرور زنده';
         statusShort.textContent = 'آنلاین';
       } else {
         statusDot.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
-        statusText.textContent = detailText ? `خطای اتصال: ${detailText}` : 'خطا در اتصال به سرور';
+        statusText.textContent = detailText ? `خطا: ${detailText}` : 'خطا در اتصال';
         statusShort.textContent = detailText || 'خطا';
       }
     }
@@ -1000,7 +1193,185 @@
       }
     }
 
-    // 6. CLOUD DATA SYNCHRONIZATION
+    // 6. 24-HOUR STORIES & DIRECT MESSAGES (HYBRID SUPABASE + LOCAL STORAGE)
+    function loadLocalStories() {
+      const raw = JSON.parse(localStorage.getItem('tak_store_stories') || '[]');
+      const now = Date.now();
+      const active = raw.filter(s => (now - new Date(s.created_at).getTime()) < 24 * 60 * 60 * 1000);
+      localStorage.setItem('tak_store_stories', JSON.stringify(active));
+      return active;
+    }
+
+    function renderStoriesBar() {
+      const bar = document.getElementById('stories-bar');
+      const now = Date.now();
+      const activeStories = state.stories.filter(s => (now - new Date(s.created_at).getTime()) < 24 * 60 * 60 * 1000);
+
+      if (activeStories.length === 0) {
+        bar.innerHTML = `
+          <div class="text-xs text-slate-400 py-1 flex items-center gap-2">
+            <span>هنوز استوری ۲۴ ساعته‌ای در این لحظه ثبت نشده است.</span>
+          </div>
+        `;
+        return;
+      }
+
+      bar.innerHTML = activeStories.map(st => {
+        const shop = state.shops.find(s => s.id === st.shop_id);
+        const shopName = st.shop_name || (shop ? shop.name : 'غرفه مهاباد');
+        return `
+          <button type="button" onclick="openStoryViewer('${st.id}')" class="flex flex-col items-center gap-1.5 shrink-0 w-20 cursor-pointer group">
+            <div class="w-14 h-14 rounded-full story-ring flex items-center justify-center transition-transform group-hover:scale-105">
+              <div class="w-full h-full rounded-full bg-white overflow-hidden flex items-center justify-center border-2 border-white">
+                ${st.image_url
+                  ? `<img src="${escapeHtml(st.image_url)}" alt="${escapeHtml(shopName)}" class="w-full h-full object-cover" />`
+                  : `<span class="text-teal-800 font-black text-sm">${escapeHtml(shopName.slice(0, 2))}</span>`
+                }
+              </div>
+            </div>
+            <span class="text-[11px] font-bold text-slate-700 truncate w-full text-center">${escapeHtml(shopName)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openStoryViewer(storyId) {
+      const st = state.stories.find(s => String(s.id) === String(storyId));
+      if (!st) return;
+      const shop = state.shops.find(s => s.id === st.shop_id);
+      const shopName = st.shop_name || (shop ? shop.name : 'غرفه تاک استور');
+      const minsAgo = Math.max(1, Math.round((Date.now() - new Date(st.created_at).getTime()) / 60000));
+      const timeLabel = minsAgo < 60 ? `${toPersianDigits(minsAgo)} دقیقه پیش` : `${toPersianDigits(Math.floor(minsAgo / 60))} ساعت پیش`;
+
+      document.getElementById('sv-shop-name').textContent = shopName;
+      document.getElementById('sv-time').textContent = timeLabel;
+      document.getElementById('sv-content').innerHTML = `
+        ${st.image_url ? `<img src="${escapeHtml(st.image_url)}" class="w-full max-h-80 object-cover rounded-2xl mx-auto" />` : ''}
+        <p class="text-sm font-bold leading-relaxed text-slate-100 bg-white/10 p-3.5 rounded-2xl">${formatWithHashtags(st.caption)}</p>
+        ${st.shop_id ? `<button type="button" onclick="document.getElementById('story-viewer-modal').classList.add('hidden'); filterByShop('${st.shop_id}')" class="w-full bg-amber-400 text-slate-950 font-black text-xs py-2.5 rounded-xl cursor-pointer">مشاهده کالاهای این غرفه</button>` : ''}
+      `;
+      document.getElementById('story-viewer-modal').classList.remove('hidden');
+    }
+
+    function openCreateStoryModal() {
+      if (!state.activeSellerShop) {
+        showToast('ابتدا وارد پنل غرفه‌دار شوید تا استوری ثبت کنید.', 'warning');
+        switchTab('seller');
+        return;
+      }
+      document.getElementById('story-create-modal').classList.remove('hidden');
+    }
+
+    async function handleCreateStory(e) {
+      e.preventDefault();
+      const shop = state.activeSellerShop;
+      if (!shop) return;
+
+      const btn = document.getElementById('submit-story-btn');
+      btn.disabled = true;
+      btn.textContent = 'در حال انتشار استوری...';
+
+      try {
+        const caption = document.getElementById('story-caption-input').value.trim();
+        const file = document.getElementById('story-image-input').files[0];
+        let imageUrl = '';
+        if (file) {
+          imageUrl = await uploadMediaFile(file, 'stories');
+        }
+
+        const newStory = {
+          id: 'st_' + Date.now(),
+          shop_id: shop.id,
+          shop_name: shop.name,
+          caption,
+          image_url: imageUrl,
+          created_at: new Date().toISOString()
+        };
+
+        // Save locally & attempt cloud sync if stories table exists
+        const existing = loadLocalStories();
+        existing.unshift(newStory);
+        localStorage.setItem('tak_store_stories', JSON.stringify(existing));
+
+        try {
+          await db.from('stories').insert([{
+            shop_id: shop.id,
+            shop_name: shop.name,
+            caption,
+            image_url: imageUrl
+          }]);
+        } catch (err) {}
+
+        document.getElementById('story-caption-input').value = '';
+        document.getElementById('story-image-input').value = '';
+        document.getElementById('story-create-modal').classList.add('hidden');
+        await syncAllData(false);
+        showToast('استوری ۲۴ ساعته غرفه شما منتشر شد!');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'انتشار استوری ۲۴ ساعته';
+      }
+    }
+
+    function updateNotificationsBadge() {
+      const badge = document.getElementById('notif-badge');
+      let count = 0;
+      if (state.activeSellerShop) {
+        count += state.orders.filter(o => o.shop_id === state.activeSellerShop.id && o.order_status === 'new').length;
+        count += state.tickets.filter(t => t.role === 'dm' && t.subject.includes(state.activeSellerShop.id) && !t.admin_reply).length;
+      }
+      if (state.adminUnlocked) {
+        count += state.shops.filter(s => !s.is_verified).length;
+        count += state.tickets.filter(t => t.status === 'open').length;
+      }
+      const activeStoriesCount = state.stories.length;
+      const total = count > 0 ? count : activeStoriesCount;
+
+      if (total > 0) {
+        badge.textContent = toPersianDigits(total);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function openNotificationsModal() {
+      const list = document.getElementById('notifications-list');
+      const items = [];
+
+      state.stories.forEach(st => {
+        items.push(`
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-amber-950">استوری جدید از ${escapeHtml(st.shop_name || 'غرفه')}</div>
+              <div class="text-slate-600 line-clamp-1">${escapeHtml(st.caption)}</div>
+            </div>
+            <button type="button" onclick="document.getElementById('notifications-modal').classList.add('hidden'); openStoryViewer('${st.id}')" class="bg-amber-400 text-slate-950 font-bold px-2.5 py-1 rounded-lg shrink-0 cursor-pointer">مشاهده</button>
+          </div>
+        `);
+      });
+
+      if (state.activeSellerShop) {
+        const newOrds = state.orders.filter(o => o.shop_id === state.activeSellerShop.id && o.order_status === 'new');
+        newOrds.forEach(o => {
+          items.push(`
+            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <div class="font-extrabold text-emerald-950">سفارش جدید از ${escapeHtml(o.buyer_name)} (${escapeHtml(o.buyer_city)})</div>
+              <div class="text-emerald-800">مبلغ: ${formatPrice(o.amount)} تومان</div>
+            </div>
+          `);
+        });
+      }
+
+      if (items.length === 0) {
+        list.innerHTML = `<div class="text-center py-6 text-slate-400">در حال حاضر اعلان جدیدی وجود ندارد.</div>`;
+      } else {
+        list.innerHTML = items.join('');
+      }
+      document.getElementById('notifications-modal').classList.remove('hidden');
+    }
+
+    // 7. CLOUD DATA SYNCHRONIZATION
     async function syncAllData(manual = false) {
       const syncIcon = document.getElementById('sync-icon');
       syncIcon.classList.add('fa-spin');
@@ -1024,6 +1395,18 @@
         state.orders = ordersRes.error ? [] : (ordersRes.data || []);
         state.tickets = ticketsRes.error ? [] : (ticketsRes.data || []);
 
+        // Merge local + cloud stories (if stories table exists)
+        let cloudStories = [];
+        try {
+          const stRes = await db.from('stories').select('*').order('created_at', { ascending: false });
+          if (!stRes.error && stRes.data) cloudStories = stRes.data;
+        } catch (err) {}
+        const localSt = loadLocalStories();
+        const combined = [...cloudStories, ...localSt];
+        const uniqueMap = {};
+        combined.forEach(s => { uniqueMap[s.caption + '_' + s.shop_id] = s; });
+        state.stories = Object.values(uniqueMap);
+
         updateConnectionBadge(true);
 
         if (!state.activeSellerShop && state.savedSellerPhone) {
@@ -1042,8 +1425,11 @@
           }
         }
 
+        renderStoriesBar();
+        renderTrendingHashtags();
         renderMarketplace();
         renderVerifiedShops();
+        updateNotificationsBadge();
         if (state.adminUnlocked) renderAdminDashboard();
 
         if (manual) showToast('اطلاعات با سرور زنده تاک استور همگام‌سازی شد.');
@@ -1056,7 +1442,7 @@
       }
     }
 
-    // 7. NAVIGATION & TAB SWITCHING
+    // 8. NAVIGATION & TAB SWITCHING
     function switchTab(tabName) {
       document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
       const target = document.getElementById(`tab-${tabName}`);
@@ -1083,7 +1469,28 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // 8. TAB 1: MARKETPLACE RENDERING & SAFE ORDER FLOW
+    // 9. TAB 1: MARKETPLACE RENDERING, HASHTAGS, DIRECT MESSAGE & SAFE ORDER FLOW
+    function renderTrendingHashtags() {
+      const container = document.getElementById('trending-hashtags');
+      const tagCounts = {};
+      state.products.forEach(p => {
+        const text = `${p.title || ''} ${p.description || ''}`;
+        const matches = text.match(/#[\u0600-\u06FFa-zA-Z0-9_]+/g);
+        if (matches) {
+          matches.forEach(tag => { tagCounts[tag] = (tagCounts[tag] || 0) + 1; });
+        }
+      });
+
+      const tags = Object.keys(tagCounts).slice(0, 8);
+      if (tags.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = `<span class="text-slate-400 font-bold shrink-0">هشتگ‌های داغ:</span>` +
+        tags.map(t => `<button type="button" onclick="searchByHashtag('${t}')" class="bg-teal-50 text-teal-800 hover:bg-teal-100 px-2.5 py-1 rounded-lg font-bold shrink-0 cursor-pointer">${escapeHtml(t)}</button>`).join('');
+    }
+
     function setCategoryFilter(cat) {
       state.selectedCategory = cat;
       document.querySelectorAll('.cat-pill').forEach(btn => {
@@ -1170,11 +1577,11 @@
                   <span class="text-teal-700 font-bold bg-teal-50 px-2 py-0.5 rounded-md">${escapeHtml(p.category || 'پوشاک')}</span>
                   <span class="text-slate-500 font-semibold">${escapeHtml(p.condition || '')}</span>
                 </div>
-                <h3 class="text-sm font-extrabold text-slate-900 line-clamp-1">${escapeHtml(p.title)}</h3>
+                <h3 class="text-sm font-extrabold text-slate-900 line-clamp-1">${formatWithHashtags(p.title)}</h3>
                 <div class="flex items-center gap-1.5 text-[11px] text-slate-600">
                   <i class="fa-solid fa-store text-slate-400"></i>
                   <span class="truncate font-semibold">${shop ? escapeHtml(shop.name) : 'غرفه مهاباد'}</span>
-                  ${shop && shop.is_verified ? `<span class="text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded-md text-[10px] font-extrabold shrink-0"><i class="fa-solid fa-circle-check ml-0.5"></i>غرفه تاییدشده تاک استور</span>` : ''}
+                  ${shop && shop.is_verified ? `<span class="text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded-md text-[10px] font-extrabold shrink-0"><i class="fa-solid fa-circle-check ml-0.5"></i>غرفه تاییدشده</span>` : ''}
                 </div>
               </div>
             </div>
@@ -1204,9 +1611,9 @@
           <img src="${escapeHtml(p.image_url || 'https://placehold.co/600x450/e2e8f0/475569?text=تاک+استور')}" alt="${escapeHtml(p.title)}" class="w-full h-56 object-cover rounded-2xl border border-slate-200" />
           <div class="space-y-2.5">
             <span class="inline-block text-xs font-bold bg-teal-50 text-teal-800 px-2.5 py-1 rounded-lg">${escapeHtml(p.category)} • ${escapeHtml(p.condition)}</span>
-            <h4 class="text-base sm:text-lg font-black text-slate-900">${escapeHtml(p.title)}</h4>
+            <h4 class="text-base sm:text-lg font-black text-slate-900">${formatWithHashtags(p.title)}</h4>
             <div class="text-xs text-slate-600">سایز دقیق: <strong class="text-slate-900">${escapeHtml(p.size)}</strong></div>
-            <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(p.description || 'تضمین اصالت و سلامت کالا توسط غرفه‌دار مهاباد')}</p>
+            <p class="text-xs text-slate-600 leading-relaxed">${formatWithHashtags(p.description || 'تضمین اصالت و سلامت کالا توسط غرفه‌دار مهاباد')}</p>
             <div class="pt-1">
               <div class="text-lg font-black text-teal-800">${formatPrice(p.price)} تومان</div>
             </div>
@@ -1214,12 +1621,25 @@
         </div>
 
         ${shop ? `
-          <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 text-xs space-y-1">
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 text-xs space-y-2">
             <div class="flex items-center justify-between font-extrabold text-emerald-950">
               <span>غرفه عرضه‌کننده: ${escapeHtml(shop.name)}</span>
               <span>${shop.is_verified ? '✅ تاییدشده تاک استور' : '⏳ در انتظار تایید هویت'}</span>
             </div>
             <div class="text-emerald-800">آدرس مغازه: ${escapeHtml(shop.address)} | مدیریت: ${escapeHtml(shop.owner_name)}</div>
+            <button type="button" onclick="document.getElementById('direct-chat-box').classList.toggle('hidden')" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-3 py-1.5 rounded-xl text-[11px] cursor-pointer">
+              <i class="fa-solid fa-comment-dots ml-1"></i> ارسال پیام مستقیم به غرفه‌دار (سوال درباره سایز/عکس)
+            </button>
+            <form id="direct-chat-box" onsubmit="handleDirectMessageSubmit(event, '${shop.id}', '${escapeHtml(p.title)}')" class="hidden pt-2 space-y-2 border-t border-emerald-200">
+              <div class="grid grid-cols-2 gap-2">
+                <input id="dm-sender-name" type="text" required placeholder="نام شما *" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs" />
+                <input id="dm-sender-phone" type="tel" dir="ltr" required placeholder="موبایل شما (برای دریافت پاسخ) *" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-left" />
+              </div>
+              <div class="flex gap-2">
+                <input id="dm-message-text" type="text" required placeholder="سوال خود را از غرفه‌دار بپرسید..." class="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs" />
+                <button type="submit" class="bg-sky-600 text-white font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer">ارسال</button>
+              </div>
+            </form>
           </div>
         ` : ''}
 
@@ -1264,6 +1684,28 @@
       document.getElementById('product-modal').classList.add('hidden');
     }
 
+    async function handleDirectMessageSubmit(e, shopId, productTitle) {
+      e.preventDefault();
+      const payload = {
+        sender_name: document.getElementById('dm-sender-name').value.trim(),
+        sender_phone: document.getElementById('dm-sender-phone').value.trim(),
+        role: 'dm',
+        subject: `پیام مستقیم به غرفه [${shopId}] درباره: ${productTitle}`,
+        message: document.getElementById('dm-message-text').value.trim(),
+        status: 'open'
+      };
+
+      const { error } = await db.from('tickets').insert([payload]);
+      if (error) {
+        showToast('خطا در ارسال پیام مستقیم.', 'error');
+        return;
+      }
+      document.getElementById('dm-message-text').value = '';
+      document.getElementById('direct-chat-box').classList.add('hidden');
+      await syncAllData(false);
+      showToast('پیام مستقیم شما برای غرفه‌دار ارسال شد! پاسخ را از بخش «پیگیری» ببینید.');
+    }
+
     async function handleOrderSubmit(e, productId, shopId, amount) {
       e.preventDefault();
       const payload = {
@@ -1290,7 +1732,7 @@
       await syncAllData(false);
     }
 
-    // 9. TAB 2: VERIFIED SHOPS DIRECTORY
+    // 10. TAB 2: VERIFIED SHOPS DIRECTORY
     function renderVerifiedShops() {
       const grid = document.getElementById('verified-shops-grid');
       const verifiedShops = state.shops.filter(s => s.is_verified);
@@ -1334,7 +1776,7 @@
       }).join('');
     }
 
-    // 10. TAB 3: SELLER REGISTRATION, LOGIN & PRODUCT MANAGEMENT
+    // 11. TAB 3: SELLER REGISTRATION, LOGIN, DIRECT MESSAGES & PRODUCT MANAGEMENT
     function toggleSellerView(mode) {
       const loginView = document.getElementById('seller-login-view');
       const regView = document.getElementById('seller-register-view');
@@ -1462,6 +1904,27 @@
       const maxItems = Number(shop.max_items) || 5;
       document.getElementById('active-shop-quota').textContent = `${toPersianDigits(myProducts.length)} از ${maxItems >= 9999 ? 'نامحدود' : toPersianDigits(maxItems)} کالا`;
 
+      // Render Direct Messages for this shop
+      const myDms = state.tickets.filter(t => t.role === 'dm' && t.subject && t.subject.includes(`[${shop.id}]`));
+      const dmContainer = document.getElementById('seller-dm-list');
+      if (myDms.length === 0) {
+        dmContainer.innerHTML = `<div class="text-center py-4 text-xs text-slate-400">هنوز پیام مستقیمی از طرف خریداران دریافت نکرده‌اید.</div>`;
+      } else {
+        dmContainer.innerHTML = myDms.map(dm => `
+          <div class="border border-sky-200 bg-sky-50/50 rounded-2xl p-3.5 text-xs space-y-2">
+            <div class="flex justify-between font-extrabold text-slate-900">
+              <span>${escapeHtml(dm.sender_name)} (<span dir="ltr">${escapeHtml(dm.sender_phone)}</span>)</span>
+              <span class="text-sky-700">${escapeHtml(dm.subject.replace(`پیام مستقیم به غرفه [${shop.id}] `, ''))}</span>
+            </div>
+            <p class="text-slate-700">${escapeHtml(dm.message)}</p>
+            <div class="flex gap-2">
+              <input id="dm-reply-${dm.id}" type="text" value="${escapeHtml(dm.admin_reply || '')}" placeholder="پاسخ غرفه‌دار به خریدار..." class="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-xl" />
+              <button type="button" onclick="sellerReplyDm('${dm.id}')" class="bg-sky-600 text-white font-bold px-3.5 py-2 rounded-xl cursor-pointer">ارسال پاسخ</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
       const prodContainer = document.getElementById('seller-products-list');
       if (myProducts.length === 0) {
         prodContainer.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-slate-400">هنوز کالایی ثبت نکرده‌اید. از فرم بالا اولین کالای خود را اضافه کنید.</div>`;
@@ -1510,6 +1973,20 @@
       }
     }
 
+    async function sellerReplyDm(dmId) {
+      const reply = document.getElementById(`dm-reply-${dmId}`).value.trim();
+      if (!reply) return;
+      const { error } = await db.from('tickets').update({
+        admin_reply: reply,
+        status: 'closed'
+      }).eq('id', dmId);
+
+      if (!error) {
+        await syncAllData(false);
+        showToast('پاسخ شما برای خریدار ثبت شد.');
+      }
+    }
+
     async function handleAddProduct(e) {
       e.preventDefault();
       const shop = state.activeSellerShop;
@@ -1548,6 +2025,8 @@
         if (error) throw error;
 
         document.getElementById('add-product-form').reset();
+        document.getElementById('prod-price-preview').textContent = '';
+        document.getElementById('prod-orig-preview').textContent = '';
         await syncAllData(false);
         showToast('کالا با موفقیت به ویترین تاک استور اضافه شد!');
       } catch (err) {
@@ -1600,7 +2079,7 @@
       }
     }
 
-    // 11. TAB 4: SUPPORT & ORDER TRACKING
+    // 12. TAB 4: SUPPORT & ORDER TRACKING
     async function handleTicketSubmit(e) {
       e.preventDefault();
       const payload = {
@@ -1632,7 +2111,7 @@
       const container = document.getElementById('lookup-results');
 
       if (myOrders.length === 0 && myTickets.length === 0) {
-        container.innerHTML = `<div class="text-center py-6 text-xs text-slate-500 bg-slate-50 rounded-2xl">سفارش یا تیکتی با این شماره موبایل پیدا نشد.</div>`;
+        container.innerHTML = `<div class="text-center py-6 text-xs text-slate-500 bg-slate-50 rounded-2xl">سفارش یا پیامی با این شماره موبایل پیدا نشد.</div>`;
         return;
       }
 
@@ -1650,11 +2129,12 @@
       });
 
       myTickets.forEach(t => {
+        const isDm = t.role === 'dm';
         html += `
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
-            <div class="font-extrabold text-slate-900">${escapeHtml(t.subject)}</div>
+          <div class="p-3.5 rounded-2xl ${isDm ? 'bg-sky-50 border-sky-200' : 'bg-slate-50 border-slate-200'} border text-xs space-y-1.5">
+            <div class="font-extrabold text-slate-900">${escapeHtml(t.subject.replace(/\[.*?\]\s*/, ''))}</div>
             <div class="text-slate-600">${escapeHtml(t.message)}</div>
-            ${t.admin_reply ? `<div class="bg-emerald-100 text-emerald-950 p-2.5 rounded-xl font-bold">پاسخ مدیریت: ${escapeHtml(t.admin_reply)}</div>` : `<div class="text-amber-700 font-semibold">در انتظار پاسخ پشتیبانی...</div>`}
+            ${t.admin_reply ? `<div class="bg-emerald-100 text-emerald-950 p-2.5 rounded-xl font-bold">${isDm ? 'پاسخ غرفه‌دار' : 'پاسخ مدیریت'}: ${escapeHtml(t.admin_reply)}</div>` : `<div class="text-amber-700 font-semibold">در انتظار پاسخ...</div>`}
           </div>
         `;
       });
@@ -1662,7 +2142,7 @@
       container.innerHTML = html;
     }
 
-    // 12. TAB 5: ADMIN PANEL (PIN PROTECTED)
+    // 13. TAB 5: ADMIN PANEL (PIN PROTECTED)
     function handleAdminUnlock(e) {
       e.preventDefault();
       const inputPin = document.getElementById('admin-pin-input').value.trim();
@@ -1672,6 +2152,7 @@
         document.getElementById('admin-dashboard').classList.remove('hidden');
         document.getElementById('admin-pin-input').value = '';
         renderAdminDashboard();
+        updateNotificationsBadge();
         showToast('خوش آمدید، احسان صلاحی');
       } else {
         showToast('رمز ورود ادمین نادرست است.', 'error');
@@ -1852,8 +2333,9 @@
       copyText(text, 'متن تبلیغاتی کانال‌های مهاباد کپی شد!');
     }
 
-    // 13. BOOTSTRAP APPLICATION
+    // 14. BOOTSTRAP APPLICATION
     window.addEventListener('DOMContentLoaded', () => {
+      applyDarkMode();
       initPWA();
       syncAllData(false);
     });
