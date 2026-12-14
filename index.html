@@ -182,6 +182,32 @@
     </div>
   </div>
 
+  <!-- ==================== ROLE & ADMIN VIEW SWITCHER BAR ==================== -->
+  <div id="role-switcher-bar" class="bg-slate-900 text-slate-100 border-b border-slate-800 px-3 sm:px-6 py-2">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
+      <div class="flex items-center gap-2">
+        <span id="role-badge-pill" class="px-2.5 py-0.5 rounded-full font-extrabold bg-teal-600 text-white">نسخه مشتری</span>
+        <span id="role-context-desc" class="text-slate-300 hidden sm:inline">ویترین عمومی خریداران و مسافران مهاباد</span>
+      </div>
+
+      <div id="admin-preview-controls" class="hidden flex flex-wrap items-center gap-1.5">
+        <span class="text-amber-300 font-bold ml-1">سوئیچ نمای مدیر:</span>
+        <button type="button" onclick="setAdminPreviewMode('all')" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold cursor-pointer">دسترسی کامل (همه)</button>
+        <button type="button" onclick="setAdminPreviewMode('customer')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">تست نمای مشتری</button>
+        <button type="button" onclick="setAdminPreviewMode('seller')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">تست نمای غرفه‌دار</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="role-login-trigger-btn" type="button" onclick="openRoleAccessModal()" class="bg-white/10 hover:bg-white/20 text-amber-300 font-bold px-3 py-1 rounded-lg transition cursor-pointer">
+          <i class="fa-solid fa-user-shield ml-1"></i> ورود غرفه‌دار / مدیر
+        </button>
+        <button id="role-logout-btn" type="button" onclick="exitPrivilegedRole()" class="hidden bg-rose-600/90 hover:bg-rose-600 text-white font-bold px-2.5 py-1 rounded-lg transition cursor-pointer">
+          خروج به نسخه مشتری
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== STICKY TOP HEADER ==================== -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
@@ -205,20 +231,20 @@
         </div>
 
         <!-- Desktop Navigation Tabs -->
-        <nav class="hidden md:flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl">
+        <nav id="desktop-nav" class="hidden md:flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl">
           <button type="button" data-tab="market" onclick="switchTab('market')" class="nav-btn active-nav px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
             <i class="fa-solid fa-store ml-1.5"></i> ویترین بازار
           </button>
           <button type="button" data-tab="shops" onclick="switchTab('shops')" class="nav-btn px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
             <i class="fa-solid fa-circle-check ml-1.5"></i> غرفه‌های تاییدشده
           </button>
-          <button type="button" data-tab="seller" onclick="switchTab('seller')" class="nav-btn px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
+          <button type="button" data-tab="seller" data-role-gate="seller-admin" onclick="switchTab('seller')" class="nav-btn hidden px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
             <i class="fa-solid fa-shop ml-1.5"></i> پنل غرفه‌دار
           </button>
           <button type="button" data-tab="support" onclick="switchTab('support')" class="nav-btn px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
             <i class="fa-solid fa-headset ml-1.5"></i> پشتیبانی و پیگیری
           </button>
-          <button type="button" data-tab="admin" onclick="switchTab('admin')" class="nav-btn px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
+          <button type="button" data-tab="admin" data-role-gate="admin-only" onclick="switchTab('admin')" class="nav-btn hidden px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
             <i class="fa-solid fa-shield-halved ml-1.5"></i> مدیریت کل
           </button>
         </nav>
@@ -294,7 +320,7 @@
             تمامی غرفه‌ها با کارت ملی، پروانه کسب و آدرس دقیق مغازه در مهاباد تایید هویت شده‌اند. سفارش خود را با خیال راحت ثبت کنید تا به سراسر ایران ارسال شود.
           </p>
           <div class="pt-1 flex flex-wrap gap-2.5">
-            <button type="button" onclick="switchTab('seller')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition cursor-pointer">
+            <button type="button" onclick="openRoleAccessModal('seller')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition cursor-pointer">
               <i class="fa-solid fa-plus ml-1.5"></i> ثبت غرفه مغازه‌داران (۵ کالای رایگان)
             </button>
             <button type="button" onclick="switchTab('shops')" class="bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition cursor-pointer">
@@ -388,7 +414,7 @@
           <h2 class="text-lg sm:text-xl font-black text-slate-900">غرفه‌های احراز هویت‌شده مهاباد</h2>
           <p class="text-xs sm:text-sm text-slate-500 mt-1">کسب‌وکارهایی که مدارک هویتی، پروانه کسب و آدرس فیزیکی آن‌ها توسط مدیریت تاک استور تایید شده است.</p>
         </div>
-        <button type="button" onclick="switchTab('seller')" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shrink-0 cursor-pointer">
+        <button type="button" onclick="openRoleAccessModal('seller')" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shrink-0 cursor-pointer">
           <i class="fa-solid fa-store ml-1.5"></i> ثبت غرفه جدید
         </button>
       </div>
@@ -819,6 +845,15 @@
           </div>
         </div>
 
+        <!-- Role Links Quick Copy Box for Admin -->
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+          <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-link text-teal-700"></i>
+            <span>لینک‌های اختصاصی هر نقش (برای ارسال به مشتری، غرفه‌دار و دسترسی مستقیم مدیر)</span>
+          </h3>
+          <div id="role-links-box" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
+        </div>
+
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
           <div class="bg-white p-4 rounded-2xl border border-slate-200">
             <div class="text-xs text-slate-500">کل غرفه‌ها</div>
@@ -892,28 +927,60 @@
   </footer>
 
   <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
-  <nav class="mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 pt-1.5 px-1 shadow-lg">
-    <button type="button" data-tab="market" onclick="switchTab('market')" class="mobile-nav-btn text-teal-700 flex flex-col items-center justify-center py-1 text-[10px] font-bold">
+  <nav id="mobile-nav" class="mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 flex items-center justify-around pt-1.5 px-1 shadow-lg">
+    <button type="button" data-tab="market" onclick="switchTab('market')" class="mobile-nav-btn text-teal-700 flex flex-col items-center justify-center py-1 px-2 text-[10px] font-bold">
       <i class="fa-solid fa-store text-base mb-0.5"></i>
       <span>ویترین</span>
     </button>
-    <button type="button" data-tab="shops" onclick="switchTab('shops')" class="mobile-nav-btn text-slate-500 flex flex-col items-center justify-center py-1 text-[10px] font-bold">
+    <button type="button" data-tab="shops" onclick="switchTab('shops')" class="mobile-nav-btn text-slate-500 flex flex-col items-center justify-center py-1 px-2 text-[10px] font-bold">
       <i class="fa-solid fa-circle-check text-base mb-0.5"></i>
       <span>غرفه‌ها</span>
     </button>
-    <button type="button" data-tab="seller" onclick="switchTab('seller')" class="mobile-nav-btn text-slate-500 flex flex-col items-center justify-center py-1 text-[10px] font-bold">
+    <button type="button" data-tab="seller" data-role-gate="seller-admin" onclick="switchTab('seller')" class="mobile-nav-btn hidden text-slate-500 flex flex-col items-center justify-center py-1 px-2 text-[10px] font-bold">
       <i class="fa-solid fa-shop text-base mb-0.5"></i>
       <span>غرفه‌دار</span>
     </button>
-    <button type="button" data-tab="support" onclick="switchTab('support')" class="mobile-nav-btn text-slate-500 flex flex-col items-center justify-center py-1 text-[10px] font-bold">
+    <button type="button" data-tab="support" onclick="switchTab('support')" class="mobile-nav-btn text-slate-500 flex flex-col items-center justify-center py-1 px-2 text-[10px] font-bold">
       <i class="fa-solid fa-headset text-base mb-0.5"></i>
       <span>پشتیبانی</span>
     </button>
-    <button type="button" data-tab="admin" onclick="switchTab('admin')" class="mobile-nav-btn text-slate-500 flex flex-col items-center justify-center py-1 text-[10px] font-bold">
+    <button type="button" data-tab="admin" data-role-gate="admin-only" onclick="switchTab('admin')" class="mobile-nav-btn hidden text-slate-500 flex flex-col items-center justify-center py-1 px-2 text-[10px] font-bold">
       <i class="fa-solid fa-shield-halved text-base mb-0.5"></i>
       <span>مدیریت</span>
     </button>
   </nav>
+
+  <!-- ==================== ROLE ACCESS MODAL (SELLER / ADMIN LOGIN) ==================== -->
+  <div id="role-access-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-black text-slate-900">ورود اختصاصی غرفه‌دار یا مدیر</h3>
+        <button type="button" onclick="closeRoleAccessModal()" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-2xl text-xs font-bold">
+        <button id="modal-tab-seller" type="button" onclick="switchRoleModalTab('seller')" class="py-2 rounded-xl bg-teal-700 text-white cursor-pointer">پنل غرفه‌دار</button>
+        <button id="modal-tab-admin" type="button" onclick="switchRoleModalTab('admin')" class="py-2 rounded-xl text-slate-700 cursor-pointer">مدیریت کل</button>
+      </div>
+
+      <form id="modal-seller-form" onsubmit="handleModalSellerAccess(event)" class="space-y-3">
+        <p class="text-xs text-slate-500">شماره موبایل غرفه را وارد کنید یا برای افتتاح غرفه جدید اقدام نمایید:</p>
+        <input id="modal-seller-phone" type="tel" dir="ltr" required placeholder="0914xxxxxxx" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-left" />
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-xs sm:text-sm py-2.5 rounded-xl cursor-pointer">ورود به پنل غرفه‌دار</button>
+          <button type="button" onclick="closeRoleAccessModal(); setCurrentRole('seller', { updateUrl: true }); toggleSellerView('register'); switchTab('seller');" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs px-3.5 py-2.5 rounded-xl cursor-pointer">ثبت غرفه</button>
+        </div>
+      </form>
+
+      <form id="modal-admin-form" onsubmit="handleModalAdminAccess(event)" class="hidden space-y-3">
+        <p class="text-xs text-slate-500">رمز ورود مدیریت کل (احسان صلاحی) را وارد کنید تا به همه بخش‌ها دسترسی داشته باشید:</p>
+        <input id="modal-admin-pin" type="password" inputmode="numeric" dir="ltr" required placeholder="رمز ورود ادمین (پیش‌فرض: 1234)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-center text-base tracking-widest" />
+        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold text-xs sm:text-sm py-2.5 rounded-xl cursor-pointer">ورود مدیر با دسترسی کامل</button>
+      </form>
+    </div>
+  </div>
 
   <!-- ==================== CART & DISCOUNT MODAL ==================== -->
   <div id="cart-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
@@ -1069,11 +1136,219 @@
       selectedShopFilter: null,
       activeSellerShop: null,
       savedSellerPhone: localStorage.getItem('tak_store_seller_phone') || '',
+      currentRole: 'customer', // 'customer' | 'seller' | 'admin'
+      adminPreviewMode: 'all', // 'all' | 'customer' | 'seller'
       adminUnlocked: false,
       adminPin: localStorage.getItem('tak_store_admin_pin') || '1234',
       deferredInstallPrompt: null,
       darkMode: localStorage.getItem('tak_store_dark_mode') === 'true'
     };
+
+    // ROLE & URL ROUTING MANAGEMENT
+    function getRoleFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const r = (params.get('role') || '').toLowerCase();
+        if (['customer', 'seller', 'admin'].includes(r)) return r;
+      } catch (err) {}
+      return 'customer';
+    }
+
+    function syncRoleToUrl(role) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('role', role);
+        window.history.replaceState({}, '', url.toString());
+      } catch (err) {}
+    }
+
+    function buildRoleUrl(role) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('role', role);
+        return url.toString();
+      } catch (err) {
+        return `?role=${role}`;
+      }
+    }
+
+    function applyRolePermissions(targetTab = null) {
+      const badgePill = document.getElementById('role-badge-pill');
+      const contextDesc = document.getElementById('role-context-desc');
+      const previewControls = document.getElementById('admin-preview-controls');
+      const loginBtn = document.getElementById('role-login-trigger-btn');
+      const logoutBtn = document.getElementById('role-logout-btn');
+
+      const isAdminFull = state.currentRole === 'admin' && state.adminUnlocked && state.adminPreviewMode === 'all';
+      const isAdminCustomerTest = state.currentRole === 'admin' && state.adminUnlocked && state.adminPreviewMode === 'customer';
+      const isAdminSellerTest = state.currentRole === 'admin' && state.adminUnlocked && state.adminPreviewMode === 'seller';
+      const isSellerRole = state.currentRole === 'seller';
+
+      // Show/hide role-gated tabs in desktop and mobile navigation
+      document.querySelectorAll('[data-role-gate="seller-admin"]').forEach(el => {
+        const canSee = isAdminFull || isAdminSellerTest || isSellerRole;
+        el.classList.toggle('hidden', !canSee);
+      });
+
+      document.querySelectorAll('[data-role-gate="admin-only"]').forEach(el => {
+        const canSee = isAdminFull || state.currentRole === 'admin';
+        el.classList.toggle('hidden', !canSee);
+      });
+
+      if (state.currentRole === 'admin') {
+        badgePill.className = 'px-2.5 py-0.5 rounded-full font-extrabold bg-amber-400 text-slate-950';
+        badgePill.textContent = state.adminUnlocked ? 'نسخه مدیر کل (دسترسی کامل)' : 'ورود مدیر';
+        contextDesc.textContent = isAdminCustomerTest
+          ? 'حالت تست نمای مشتری (کلیک روی «دسترسی کامل» برای بازگشت)'
+          : isAdminSellerTest
+          ? 'حالت تست نمای غرفه‌دار (کلیک روی «دسترسی کامل» برای بازگشت)'
+          : 'دسترسی کامل به ویترین، غرفه‌داران و داشبورد مدیریت';
+        previewControls.classList.toggle('hidden', !state.adminUnlocked);
+        loginBtn.classList.add('hidden');
+        logoutBtn.classList.remove('hidden');
+      } else if (isSellerRole) {
+        badgePill.className = 'px-2.5 py-0.5 rounded-full font-extrabold bg-indigo-500 text-white';
+        badgePill.textContent = 'نسخه غرفه‌دار';
+        contextDesc.textContent = 'مدیریت غرفه، ثبت کالا و پیگیری سفارش‌های غرفه شما';
+        previewControls.classList.add('hidden');
+        loginBtn.classList.add('hidden');
+        logoutBtn.classList.remove('hidden');
+      } else {
+        badgePill.className = 'px-2.5 py-0.5 rounded-full font-extrabold bg-teal-600 text-white';
+        badgePill.textContent = 'نسخه مشتری';
+        contextDesc.textContent = 'ویترین عمومی خریداران و مسافران مهاباد';
+        previewControls.classList.add('hidden');
+        loginBtn.classList.remove('hidden');
+        logoutBtn.classList.add('hidden');
+      }
+
+      renderRoleLinksBox();
+
+      if (targetTab) {
+        switchTab(targetTab, true);
+      } else {
+        const activePanel = Array.from(document.querySelectorAll('.tab-panel')).find(p => !p.classList.contains('hidden'));
+        const activeTabName = activePanel ? activePanel.id.replace('tab-', '') : 'market';
+        if ((activeTabName === 'seller' && !(isAdminFull || isAdminSellerTest || isSellerRole)) ||
+            (activeTabName === 'admin' && state.currentRole !== 'admin')) {
+          switchTab('market', true);
+        }
+      }
+    }
+
+    function setCurrentRole(role, options = {}) {
+      const validRole = ['customer', 'seller', 'admin'].includes(role) ? role : 'customer';
+      state.currentRole = validRole;
+      if (validRole !== 'admin') {
+        state.adminPreviewMode = 'all';
+      }
+      if (options.updateUrl) {
+        syncRoleToUrl(validRole);
+      }
+      applyRolePermissions(options.targetTab || null);
+    }
+
+    function setAdminPreviewMode(mode) {
+      state.adminPreviewMode = mode;
+      if (mode === 'customer') {
+        applyRolePermissions('market');
+      } else if (mode === 'seller') {
+        applyRolePermissions('seller');
+      } else {
+        applyRolePermissions('admin');
+      }
+    }
+
+    function exitPrivilegedRole() {
+      state.adminUnlocked = false;
+      state.adminPreviewMode = 'all';
+      setCurrentRole('customer', { updateUrl: true, targetTab: 'market' });
+      showToast('به نسخه عمومی مشتری بازگشتید.');
+    }
+
+    function openRoleAccessModal(defaultTab = 'seller') {
+      document.getElementById('role-access-modal').classList.remove('hidden');
+      switchRoleModalTab(defaultTab);
+    }
+
+    function closeRoleAccessModal() {
+      document.getElementById('role-access-modal').classList.add('hidden');
+    }
+
+    function switchRoleModalTab(tab) {
+      const sellerBtn = document.getElementById('modal-tab-seller');
+      const adminBtn = document.getElementById('modal-tab-admin');
+      const sellerForm = document.getElementById('modal-seller-form');
+      const adminForm = document.getElementById('modal-admin-form');
+
+      if (tab === 'admin') {
+        adminBtn.className = 'py-2 rounded-xl bg-slate-900 text-amber-300 cursor-pointer';
+        sellerBtn.className = 'py-2 rounded-xl text-slate-700 cursor-pointer';
+        sellerForm.classList.add('hidden');
+        adminForm.classList.remove('hidden');
+      } else {
+        sellerBtn.className = 'py-2 rounded-xl bg-teal-700 text-white cursor-pointer';
+        adminBtn.className = 'py-2 rounded-xl text-slate-700 cursor-pointer';
+        adminForm.classList.add('hidden');
+        sellerForm.classList.remove('hidden');
+      }
+    }
+
+    async function handleModalSellerAccess(e) {
+      e.preventDefault();
+      const phone = document.getElementById('modal-seller-phone').value.trim();
+      setCurrentRole('seller', { updateUrl: true });
+      closeRoleAccessModal();
+      document.getElementById('seller-login-phone').value = phone;
+      switchTab('seller', true);
+      await handleSellerLogin({ preventDefault: () => {} });
+    }
+
+    function handleModalAdminAccess(e) {
+      e.preventDefault();
+      const pin = document.getElementById('modal-admin-pin').value.trim();
+      if (pin === state.adminPin) {
+        state.adminUnlocked = true;
+        state.adminPreviewMode = 'all';
+        setCurrentRole('admin', { updateUrl: true, targetTab: 'admin' });
+        document.getElementById('admin-lock-screen').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        document.getElementById('modal-admin-pin').value = '';
+        closeRoleAccessModal();
+        renderAdminDashboard();
+        updateNotificationsBadge();
+        showToast('خوش آمدید، احسان صلاحی (دسترسی کامل مدیر)');
+      } else {
+        showToast('رمز ورود ادمین نادرست است.', 'error');
+      }
+    }
+
+    function renderRoleLinksBox() {
+      const box = document.getElementById('role-links-box');
+      if (!box) return;
+      const customerUrl = buildRoleUrl('customer');
+      const sellerUrl = buildRoleUrl('seller');
+      const adminUrl = buildRoleUrl('admin');
+
+      const cards = [
+        { title: 'لینک نسخه مشتری (تبلیغ و پیامک)', url: customerUrl, badge: 'مشتری' },
+        { title: 'لینک اختصاصی غرفه‌داران', url: sellerUrl, badge: 'غرفه‌دار' },
+        { title: 'لینک ورود مدیریت کل', url: adminUrl, badge: 'مدیر' }
+      ];
+
+      box.innerHTML = cards.map(c => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between font-bold text-slate-800">
+            <span>${escapeHtml(c.title)}</span>
+            <span class="px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 text-[10px]">${escapeHtml(c.badge)}</span>
+          </div>
+          <div dir="ltr" class="font-mono text-[11px] text-slate-600 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 truncate">${escapeHtml(c.url)}</div>
+          <button type="button" onclick="copyText(${JSON.stringify(c.url)}, 'لینک ${c.badge} کپی شد!')" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-1.5 rounded-lg text-[11px] cursor-pointer">
+            کپی لینک ${escapeHtml(c.badge)}
+          </button>
+        </div>
+      `).join('');
+    }
 
     // 3. HELPER UTILITIES
     function toPersianDigits(val) {
@@ -1121,9 +1396,10 @@
       const p = state.products.find(item => item.id === productId);
       if (!p) return;
       const shop = state.shops.find(s => s.id === p.shop_id);
-      const shareText = `🛍 ${p.title} (سایز: ${p.size})\n💰 قیمت: ${formatPrice(p.price)} تومان\n🏪 غرفه: ${shop ? shop.name : 'تاک استور مهاباد'}\n🔗 لینک: ${location.href}`;
+      const customerShareUrl = buildRoleUrl('customer');
+      const shareText = `🛍 ${p.title} (سایز: ${p.size})\n💰 قیمت: ${formatPrice(p.price)} تومان\n🏪 غرفه: ${shop ? shop.name : 'تاک استور مهاباد'}\n🔗 لینک: ${customerShareUrl}`;
       if (navigator.share) {
-        navigator.share({ title: p.title, text: shareText, url: location.href }).catch(() => {
+        navigator.share({ title: p.title, text: shareText, url: customerShareUrl }).catch(() => {
           copyText(shareText, 'متن و لینک کالا کپی شد!');
         });
       } else {
@@ -1659,6 +1935,10 @@
 
     function openCreateStoryModal() {
       if (!state.activeSellerShop) {
+        if (state.currentRole !== 'seller' && state.currentRole !== 'admin') {
+          openRoleAccessModal('seller');
+          return;
+        }
         showToast('ابتدا وارد پنل غرفه‌دار شوید تا استوری ثبت کنید.', 'warning');
         switchTab('seller');
         return;
@@ -1844,8 +2124,23 @@
       }
     }
 
-    // 8. NAVIGATION & TAB SWITCHING
-    function switchTab(tabName) {
+    // 8. NAVIGATION & TAB SWITCHING WITH ROLE GUARD
+    function switchTab(tabName, bypassRoleCheck = false) {
+      const isAdminFull = state.currentRole === 'admin' && state.adminUnlocked && state.adminPreviewMode === 'all';
+      const isAdminSellerTest = state.currentRole === 'admin' && state.adminUnlocked && state.adminPreviewMode === 'seller';
+      const isSellerRole = state.currentRole === 'seller';
+
+      if (!bypassRoleCheck) {
+        if (tabName === 'seller' && !(isAdminFull || isAdminSellerTest || isSellerRole)) {
+          openRoleAccessModal('seller');
+          return;
+        }
+        if (tabName === 'admin' && state.currentRole !== 'admin') {
+          openRoleAccessModal('admin');
+          return;
+        }
+      }
+
       document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
       const target = document.getElementById(`tab-${tabName}`);
       if (target) target.classList.remove('hidden');
@@ -1963,7 +2258,7 @@
               غرفه‌داران مهاباد می‌توانند هم‌اکنون ثبت‌نام کنند و ۵ کالای اول خود را به‌صورت کاملاً رایگان در ویترین تاک استور قرار دهند.
             </p>
             <div class="pt-2">
-              <button type="button" onclick="switchTab('seller')" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold px-5 py-2.5 rounded-xl cursor-pointer">
+              <button type="button" onclick="openRoleAccessModal('seller')" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold px-5 py-2.5 rounded-xl cursor-pointer">
                 ثبت غرفه و افزودن کالا
               </button>
             </div>
@@ -2313,6 +2608,9 @@
         state.activeSellerShop = data;
         state.savedSellerPhone = phone;
         localStorage.setItem('tak_store_seller_phone', phone);
+        if (state.currentRole === 'customer') {
+          setCurrentRole('seller', { updateUrl: true });
+        }
 
         await syncAllData(false);
         toggleSellerView('login');
@@ -2338,6 +2636,9 @@
       state.activeSellerShop = found;
       state.savedSellerPhone = phone;
       localStorage.setItem('tak_store_seller_phone', phone);
+      if (state.currentRole === 'customer') {
+        setCurrentRole('seller', { updateUrl: true });
+      }
       renderSellerWorkspace();
       showToast(`خوش آمدید، ${found.name}`);
     }
@@ -2348,6 +2649,9 @@
       localStorage.removeItem('tak_store_seller_phone');
       document.getElementById('seller-login-card').classList.remove('hidden');
       document.getElementById('seller-workspace').classList.add('hidden');
+      if (state.currentRole === 'seller') {
+        setCurrentRole('customer', { updateUrl: true, targetTab: 'market' });
+      }
     }
 
     function renderSellerWorkspace() {
@@ -2650,6 +2954,8 @@
       const inputPin = document.getElementById('admin-pin-input').value.trim();
       if (inputPin === state.adminPin) {
         state.adminUnlocked = true;
+        state.adminPreviewMode = 'all';
+        setCurrentRole('admin', { updateUrl: true });
         document.getElementById('admin-lock-screen').classList.add('hidden');
         document.getElementById('admin-dashboard').classList.remove('hidden');
         document.getElementById('admin-pin-input').value = '';
@@ -2663,8 +2969,10 @@
 
     function lockAdmin() {
       state.adminUnlocked = false;
+      state.adminPreviewMode = 'all';
       document.getElementById('admin-dashboard').classList.add('hidden');
       document.getElementById('admin-lock-screen').classList.remove('hidden');
+      applyRolePermissions();
     }
 
     function updateAdminPin() {
@@ -2680,6 +2988,7 @@
     }
 
     function renderAdminDashboard() {
+      renderRoleLinksBox();
       document.getElementById('kpi-total-shops').textContent = toPersianDigits(state.shops.length);
       document.getElementById('kpi-pending-shops').textContent = toPersianDigits(state.shops.filter(s => !s.is_verified).length);
       document.getElementById('kpi-total-products').textContent = toPersianDigits(state.products.length);
@@ -2841,6 +3150,11 @@
       updateFavoritesLabel();
       updateCartBadge();
       initPWA();
+
+      const initialRole = getRoleFromUrl();
+      const initialTab = initialRole === 'admin' ? 'admin' : (initialRole === 'seller' ? 'seller' : 'market');
+      setCurrentRole(initialRole, { updateUrl: false, targetTab: initialTab });
+
       syncAllData(false);
     });
   </script>
