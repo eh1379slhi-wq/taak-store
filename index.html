@@ -116,10 +116,6 @@
       background: linear-gradient(45deg, #f59e0b, #10b981, #0d9488);
       padding: 2.5px;
     }
-    .story-ring-seen {
-      background: #cbd5e1;
-      padding: 2px;
-    }
 
     /* Dark Mode Overrides */
     body.dark-mode, html.dark-mode {
@@ -229,11 +225,17 @@
 
         <!-- Right Controls -->
         <div class="flex items-center gap-1.5 sm:gap-2">
-          <div id="cloud-status-pill" class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-1.5 rounded-xl text-[11px] font-bold max-w-[180px] truncate">
+          <div id="cloud-status-pill" class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-1.5 rounded-xl text-[11px] font-bold max-w-[160px] truncate">
             <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 live-dot shrink-0"></span>
-            <span id="cloud-status-text" class="hidden lg:inline truncate">متصل به سرور زنده</span>
-            <span id="cloud-status-short" class="lg:hidden truncate">آنلاین</span>
+            <span id="cloud-status-text" class="hidden xl:inline truncate">متصل به سرور زنده</span>
+            <span id="cloud-status-short" class="xl:hidden truncate">آنلاین</span>
           </div>
+
+          <!-- Cart Button -->
+          <button type="button" onclick="openCartModal()" title="سبد خرید و علاقه‌مندی‌ها" class="relative w-9 h-9 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 flex items-center justify-center transition cursor-pointer shrink-0">
+            <i class="fa-solid fa-cart-shopping text-xs"></i>
+            <span id="cart-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black flex items-center justify-center">۰</span>
+          </button>
 
           <!-- Notifications Bell -->
           <button type="button" onclick="openNotificationsModal()" title="اعلانات و رویدادهای جدید" class="relative w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition cursor-pointer shrink-0">
@@ -302,30 +304,48 @@
         </div>
       </div>
 
-      <!-- Search & Filter Bar -->
+      <!-- Search, Sort & Filter Bar -->
       <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div class="md:col-span-5 relative">
+          <div class="md:col-span-4 relative">
             <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-            <input id="market-search" type="text" oninput="renderMarketplace()" placeholder="جستجوی کالا، برند، سایز یا #هشتگ (مثلاً: #گورتکس، کتونی ۴۲)..." class="w-full pr-10 pl-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-teal-600 focus:bg-white" />
+            <input id="market-search" type="text" oninput="renderMarketplace()" placeholder="جستجوی کالا، برند، سایز یا #هشتگ..." class="w-full pr-10 pl-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-teal-600 focus:bg-white" />
           </div>
-          <div class="md:col-span-3">
+          <div class="md:col-span-2">
             <select id="market-condition" onchange="renderMarketplace()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-teal-600">
-              <option value="all">همه وضعیت‌های سلامت</option>
+              <option value="all">همه وضعیت‌ها</option>
               <option value="آکبند اتیکت‌دار">آکبند اتیکت‌دار</option>
               <option value="اورجینال استوک">اورجینال استوک</option>
               <option value="در حد نو">در حد نو</option>
             </select>
           </div>
-          <div class="md:col-span-4 flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+          <div class="md:col-span-3">
+            <select id="market-sort" onchange="renderMarketplace()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-teal-600 font-bold">
+              <option value="newest">مرتب‌سازی: جدیدترین‌ها</option>
+              <option value="price_asc">ارزان‌ترین تا گران‌ترین</option>
+              <option value="price_desc">گران‌ترین تا ارزان‌ترین</option>
+            </select>
+          </div>
+          <div class="md:col-span-3 flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
             <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer select-none">
               <input id="market-verified-only" type="checkbox" onchange="renderMarketplace()" class="w-4 h-4 accent-teal-700 rounded" />
-              <span>فقط غرفه‌های تاییدشده</span>
+              <span>فقط تاییدشده‌ها</span>
             </label>
-            <button id="clear-shop-filter-btn" type="button" onclick="clearShopFilter()" class="hidden text-[11px] bg-rose-100 text-rose-700 px-2.5 py-1 rounded-lg font-bold cursor-pointer">
-              حذف فیلتر ×
+            <button id="clear-shop-filter-btn" type="button" onclick="clearShopFilter()" class="hidden text-[11px] bg-rose-100 text-rose-700 px-2 py-1 rounded-lg font-bold cursor-pointer">
+              حذف ×
             </button>
           </div>
+        </div>
+
+        <!-- Max Price Filter & Saved Filter -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="text-slate-500 font-bold">حداکثر قیمت (تومان):</span>
+            <input id="market-max-price" type="number" step="100000" min="0" dir="ltr" oninput="renderMarketplace()" placeholder="مثلاً 2500000" class="w-36 px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-left text-xs" />
+          </div>
+          <button id="toggle-favorites-only-btn" type="button" onclick="toggleFavoritesFilter()" class="px-3 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold cursor-pointer">
+            <i class="fa-regular fa-heart ml-1"></i> علاقه‌مندی‌های من (<span id="fav-count-label">۰</span>)
+          </button>
         </div>
 
         <!-- Trending Hashtags Bar -->
@@ -462,6 +482,15 @@
                 <label class="block text-xs font-bold text-slate-700 mb-1">قیمت قبل تخفیف (اختیاری - تومان)</label>
                 <input id="prod-original-price" type="number" min="1000" step="1000" dir="ltr" oninput="updateLivePricePreview(this.value, 'prod-orig-preview')" placeholder="2400000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-left focus:outline-none focus:border-teal-600" />
                 <div id="prod-orig-preview" class="text-[11px] font-bold text-slate-400 mt-1 h-4"></div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">وضعیت ویژه فروش</label>
+                <select id="prod-badge" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-teal-600">
+                  <option value="">بدون برچسب ویژه</option>
+                  <option value="فقط ۱ عدد باقی‌مانده">فقط ۱ عدد باقی‌مانده</option>
+                  <option value="تخفیف پای معامله">تخفیف پای معامله</option>
+                  <option value="ارسال فوری از مهاباد">ارسال فوری از مهاباد</option>
+                </select>
               </div>
               <div class="sm:col-span-2">
                 <label class="block text-xs font-bold text-slate-700 mb-1">توضیحات کامل و #هشتگ‌ها (مثلاً: #استوک_اروپا #ضدآب)</label>
@@ -842,6 +871,19 @@
     </button>
   </nav>
 
+  <!-- ==================== CART & DISCOUNT MODAL ==================== -->
+  <div id="cart-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="sticky top-0 bg-white/95 backdrop-blur-xs px-5 py-3.5 border-b border-slate-100 flex items-center justify-between z-10">
+        <h3 class="text-sm sm:text-base font-black text-slate-900"><i class="fa-solid fa-cart-shopping text-teal-700 ml-1.5"></i>سبد خرید و تکمیل سفارش</h3>
+        <button type="button" onclick="document.getElementById('cart-modal').classList.add('hidden')" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="cart-modal-body" class="p-5 space-y-4"></div>
+    </div>
+  </div>
+
   <!-- ==================== PRODUCT DETAIL, DIRECT CHAT & ORDER MODAL ==================== -->
   <div id="product-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200">
@@ -960,7 +1002,11 @@
       orders: [],
       tickets: [],
       stories: [],
-      directMessages: [],
+      favorites: JSON.parse(localStorage.getItem('tak_store_favorites') || '[]'),
+      cart: JSON.parse(localStorage.getItem('tak_store_cart') || '[]'),
+      discountPercent: 0,
+      discountCodeApplied: '',
+      favoritesOnly: false,
       selectedCategory: 'all',
       selectedShopFilter: null,
       activeSellerShop: null,
@@ -998,7 +1044,6 @@
         .replace(/'/g, '&#39;');
     }
 
-    // Parse #hashtags in text into clickable filter chips
     function formatWithHashtags(text) {
       const escaped = escapeHtml(text);
       return escaped.replace(/(^|\s)(#[\u0600-\u06FFa-zA-Z0-9_]+)/g, (match, space, tag) => {
@@ -1012,6 +1057,199 @@
       closeProductModal();
       switchTab('market');
       renderMarketplace();
+    }
+
+    function shareProduct(productId) {
+      const p = state.products.find(item => item.id === productId);
+      if (!p) return;
+      const shop = state.shops.find(s => s.id === p.shop_id);
+      const shareText = `🛍 ${p.title} (سایز: ${p.size})\n💰 قیمت: ${formatPrice(p.price)} تومان\n🏪 غرفه: ${shop ? shop.name : 'تاک استور مهاباد'}\n🔗 لینک: ${location.href}`;
+      if (navigator.share) {
+        navigator.share({ title: p.title, text: shareText, url: location.href }).catch(() => {
+          copyText(shareText, 'متن و لینک کالا کپی شد!');
+        });
+      } else {
+        copyText(shareText, 'متن و لینک کالا کپی شد!');
+      }
+    }
+
+    function toggleFavorite(productId) {
+      const idx = state.favorites.indexOf(productId);
+      if (idx > -1) {
+        state.favorites.splice(idx, 1);
+        showToast('از علاقه‌مندی‌ها حذف شد.');
+      } else {
+        state.favorites.push(productId);
+        showToast('به علاقه‌مندی‌ها اضافه شد ❤️');
+      }
+      localStorage.setItem('tak_store_favorites', JSON.stringify(state.favorites));
+      updateFavoritesLabel();
+      renderMarketplace();
+    }
+
+    function toggleFavoritesFilter() {
+      state.favoritesOnly = !state.favoritesOnly;
+      const btn = document.getElementById('toggle-favorites-only-btn');
+      if (state.favoritesOnly) {
+        btn.className = 'px-3 py-1 rounded-lg bg-rose-600 text-white font-bold cursor-pointer';
+      } else {
+        btn.className = 'px-3 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold cursor-pointer';
+      }
+      renderMarketplace();
+    }
+
+    function updateFavoritesLabel() {
+      const lbl = document.getElementById('fav-count-label');
+      if (lbl) lbl.textContent = toPersianDigits(state.favorites.length);
+    }
+
+    // CART & DISCOUNT LOGIC
+    function addToCart(productId) {
+      const p = state.products.find(item => item.id === productId);
+      if (!p || p.is_sold) return;
+      const existing = state.cart.find(c => c.product_id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({ product_id: productId, qty: 1 });
+      }
+      localStorage.setItem('tak_store_cart', JSON.stringify(state.cart));
+      updateCartBadge();
+      showToast('به سبد خرید اضافه شد 🛒');
+    }
+
+    function removeFromCart(productId) {
+      state.cart = state.cart.filter(c => c.product_id !== productId);
+      localStorage.setItem('tak_store_cart', JSON.stringify(state.cart));
+      updateCartBadge();
+      openCartModal();
+    }
+
+    function updateCartBadge() {
+      const badge = document.getElementById('cart-badge');
+      const totalQty = state.cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+      if (totalQty > 0) {
+        badge.textContent = toPersianDigits(totalQty);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function applyDiscountCode() {
+      const input = document.getElementById('cart-discount-input');
+      if (!input) return;
+      const code = input.value.trim().toUpperCase();
+      if (code === 'TAK10' || code === 'MAHABAD') {
+        state.discountPercent = 10;
+        state.discountCodeApplied = code;
+        showToast('کد تخفیف ۱۰ درصدی اعمال شد!');
+      } else {
+        state.discountPercent = 0;
+        state.discountCodeApplied = '';
+        showToast('کد تخفیف معتبر نیست (کد تست: TAK10)', 'warning');
+      }
+      openCartModal();
+    }
+
+    function openCartModal() {
+      const body = document.getElementById('cart-modal-body');
+      const items = state.cart.map(c => {
+        const prod = state.products.find(p => p.id === c.product_id);
+        return prod ? { ...c, prod } : null;
+      }).filter(Boolean);
+
+      if (items.length === 0) {
+        body.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">سبد خرید شما در حال حاضر خالی است. از ویترین کالا اضافه کنید.</div>`;
+        document.getElementById('cart-modal').classList.remove('hidden');
+        return;
+      }
+
+      const subtotal = items.reduce((sum, it) => sum + (Number(it.prod.price) * (it.qty || 1)), 0);
+      const discountAmount = Math.round((subtotal * state.discountPercent) / 100);
+      const finalTotal = subtotal - discountAmount;
+
+      body.innerHTML = `
+        <div class="space-y-2.5">
+          ${items.map(it => `
+            <div class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 p-3 rounded-2xl text-xs">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img src="${escapeHtml(it.prod.image_url)}" class="w-12 h-12 rounded-xl object-cover shrink-0" />
+                <div class="min-w-0">
+                  <div class="font-extrabold text-slate-900 truncate">${escapeHtml(it.prod.title)}</div>
+                  <div class="text-slate-500">سایز ${escapeHtml(it.prod.size)} × ${toPersianDigits(it.qty)} = <strong>${formatPrice(it.prod.price * it.qty)}</strong> ت</div>
+                </div>
+              </div>
+              <button type="button" onclick="removeFromCart('${it.product_id}')" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg font-bold cursor-pointer">حذف</button>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="flex gap-2">
+          <input id="cart-discount-input" type="text" value="${escapeHtml(state.discountCodeApplied)}" placeholder="کد تخفیف (مثلاً TAK10)..." class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs uppercase" />
+          <button type="button" onclick="applyDiscountCode()" class="bg-amber-400 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-xl cursor-pointer">اعمال کد</button>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs space-y-1.5">
+          <div class="flex justify-between"><span>جمع اقلام:</span><strong>${formatPrice(subtotal)} تومان</strong></div>
+          ${discountAmount > 0 ? `<div class="flex justify-between text-emerald-700 font-bold"><span>تخفیف (${toPersianDigits(state.discountPercent)}٪):</span><span>-${formatPrice(discountAmount)} تومان</span></div>` : ''}
+          <div class="flex justify-between text-sm font-black text-teal-800 border-t border-slate-200 pt-1.5"><span>مبلغ قابل پرداخت:</span><span>${formatPrice(finalTotal)} تومان</span></div>
+        </div>
+
+        <form onsubmit="handleCartCheckout(event, ${finalTotal}, '${items[0].prod.id}', '${items[0].prod.shop_id || ''}')" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="cart-buyer-name" type="text" required placeholder="نام و نام خانوادگی *" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+            <input id="cart-buyer-phone" type="tel" dir="ltr" required placeholder="شماره موبایل *" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-left" />
+            <input id="cart-buyer-city" type="text" required placeholder="شهر مقصد *" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+            <input id="cart-tracking-code" type="text" required placeholder="شماره پیگیری واریز *" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+          </div>
+          <textarea id="cart-buyer-address" rows="2" required placeholder="آدرس دقیق پستی و کد پستی *" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></textarea>
+          <div class="bg-slate-900 text-white rounded-xl p-3 text-xs flex items-center justify-between">
+            <span>کارت مدیریت: <strong dir="ltr" class="font-mono">6063731253273867</strong></span>
+            <button type="button" onclick="copyText('6063731253273867', 'شماره کارت کپی شد')" class="bg-amber-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md text-[11px] cursor-pointer">کپی</button>
+          </div>
+          <button type="submit" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-black text-xs sm:text-sm py-3 rounded-xl cursor-pointer">
+            ثبت نهایی سبد خرید (${formatPrice(finalTotal)} تومان)
+          </button>
+        </form>
+      `;
+      document.getElementById('cart-modal').classList.remove('hidden');
+    }
+
+    async function handleCartCheckout(e, totalAmount, firstProdId, firstShopId) {
+      e.preventDefault();
+      const summaryNames = state.cart.map(c => {
+        const p = state.products.find(x => x.id === c.product_id);
+        return p ? `${p.title} (${toPersianDigits(c.qty)}x)` : '';
+      }).filter(Boolean).join('، ');
+
+      const payload = {
+        product_id: firstProdId,
+        shop_id: firstShopId || null,
+        buyer_name: document.getElementById('cart-buyer-name').value.trim(),
+        buyer_phone: document.getElementById('cart-buyer-phone').value.trim(),
+        buyer_city: document.getElementById('cart-buyer-city').value.trim(),
+        buyer_address: `${document.getElementById('cart-buyer-address').value.trim()} | اقلام سبد: ${summaryNames}`,
+        amount: totalAmount,
+        tracking_code: document.getElementById('cart-tracking-code').value.trim(),
+        payment_status: 'submitted',
+        order_status: 'new'
+      };
+
+      const { error } = await db.from('orders').insert([payload]);
+      if (error) {
+        showToast('خطا در ثبت سفارش سبد خرید.', 'error');
+        return;
+      }
+
+      state.cart = [];
+      state.discountPercent = 0;
+      state.discountCodeApplied = '';
+      localStorage.setItem('tak_store_cart', '[]');
+      updateCartBadge();
+      document.getElementById('cart-modal').classList.add('hidden');
+      showToast('سفارش سبد خرید شما با موفقیت ثبت شد!');
+      await syncAllData(false);
     }
 
     function toggleDarkMode() {
@@ -1193,7 +1431,7 @@
       }
     }
 
-    // 6. 24-HOUR STORIES & DIRECT MESSAGES (HYBRID SUPABASE + LOCAL STORAGE)
+    // 6. 24-HOUR STORIES & NOTIFICATIONS
     function loadLocalStories() {
       const raw = JSON.parse(localStorage.getItem('tak_store_stories') || '[]');
       const now = Date.now();
@@ -1208,11 +1446,7 @@
       const activeStories = state.stories.filter(s => (now - new Date(s.created_at).getTime()) < 24 * 60 * 60 * 1000);
 
       if (activeStories.length === 0) {
-        bar.innerHTML = `
-          <div class="text-xs text-slate-400 py-1 flex items-center gap-2">
-            <span>هنوز استوری ۲۴ ساعته‌ای در این لحظه ثبت نشده است.</span>
-          </div>
-        `;
+        bar.innerHTML = `<div class="text-xs text-slate-400 py-1">هنوز استوری ۲۴ ساعته‌ای در این لحظه ثبت نشده است.</div>`;
         return;
       }
 
@@ -1288,7 +1522,6 @@
           created_at: new Date().toISOString()
         };
 
-        // Save locally & attempt cloud sync if stories table exists
         const existing = loadLocalStories();
         existing.unshift(newStory);
         localStorage.setItem('tak_store_stories', JSON.stringify(existing));
@@ -1324,8 +1557,7 @@
         count += state.shops.filter(s => !s.is_verified).length;
         count += state.tickets.filter(t => t.status === 'open').length;
       }
-      const activeStoriesCount = state.stories.length;
-      const total = count > 0 ? count : activeStoriesCount;
+      const total = count > 0 ? count : state.stories.length;
 
       if (total > 0) {
         badge.textContent = toPersianDigits(total);
@@ -1395,7 +1627,6 @@
         state.orders = ordersRes.error ? [] : (ordersRes.data || []);
         state.tickets = ticketsRes.error ? [] : (ticketsRes.data || []);
 
-        // Merge local + cloud stories (if stories table exists)
         let cloudStories = [];
         try {
           const stRes = await db.from('stories').select('*').order('created_at', { ascending: false });
@@ -1469,7 +1700,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // 9. TAB 1: MARKETPLACE RENDERING, HASHTAGS, DIRECT MESSAGE & SAFE ORDER FLOW
+    // 9. TAB 1: MARKETPLACE RENDERING, SORTING, HASHTAGS, DIRECT MESSAGE & SAFE ORDER FLOW
     function renderTrendingHashtags() {
       const container = document.getElementById('trending-hashtags');
       const tagCounts = {};
@@ -1520,16 +1751,20 @@
       const grid = document.getElementById('marketplace-grid');
       const query = (document.getElementById('market-search').value || '').trim().toLowerCase();
       const condFilter = document.getElementById('market-condition').value;
+      const sortBy = document.getElementById('market-sort').value;
+      const maxPriceVal = Number(document.getElementById('market-max-price').value || 0);
       const verifiedOnly = document.getElementById('market-verified-only').checked;
 
       const shopMap = {};
       state.shops.forEach(s => { shopMap[s.id] = s; });
 
-      const filtered = state.products.filter(p => {
+      let filtered = state.products.filter(p => {
         const shop = shopMap[p.shop_id];
+        if (state.favoritesOnly && !state.favorites.includes(p.id)) return false;
         if (state.selectedShopFilter && p.shop_id !== state.selectedShopFilter) return false;
         if (state.selectedCategory !== 'all' && p.category !== state.selectedCategory) return false;
         if (condFilter !== 'all' && p.condition !== condFilter) return false;
+        if (maxPriceVal > 0 && Number(p.price) > maxPriceVal) return false;
         if (verifiedOnly && (!shop || !shop.is_verified)) return false;
         if (query) {
           const hay = `${p.title} ${p.category} ${p.size} ${p.description || ''} ${shop ? shop.name : ''}`.toLowerCase();
@@ -1538,13 +1773,19 @@
         return true;
       });
 
+      if (sortBy === 'price_asc') {
+        filtered = [...filtered].sort((a, b) => Number(a.price) - Number(b.price));
+      } else if (sortBy === 'price_desc') {
+        filtered = [...filtered].sort((a, b) => Number(b.price) - Number(a.price));
+      }
+
       if (filtered.length === 0) {
         grid.innerHTML = `
           <div class="col-span-full bg-white rounded-3xl border border-slate-200 p-8 sm:p-12 text-center space-y-3">
             <div class="w-14 h-14 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center mx-auto text-2xl">
               <i class="fa-solid fa-bag-shopping"></i>
             </div>
-            <h3 class="text-base sm:text-lg font-black text-slate-900">هنوز کالایی در این بخش ثبت نشده است</h3>
+            <h3 class="text-base sm:text-lg font-black text-slate-900">کالایی با این فیلترها پیدا نشد</h3>
             <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
               غرفه‌داران مهاباد می‌توانند هم‌اکنون ثبت‌نام کنند و ۵ کالای اول خود را به‌صورت کاملاً رایگان در ویترین تاک استور قرار دهند.
             </p>
@@ -1562,6 +1803,10 @@
         const shop = shopMap[p.shop_id];
         const hasDiscount = p.original_price && Number(p.original_price) > Number(p.price);
         const discountPct = hasDiscount ? Math.round(((p.original_price - p.price) / p.original_price) * 100) : 0;
+        const isFav = state.favorites.includes(p.id);
+        const specialBadge = (p.description && p.description.includes('[برچسب:'))
+          ? p.description.match(/\[برچسب:(.*?)\]/)?.[1]
+          : '';
 
         return `
           <article class="product-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between">
@@ -1570,6 +1815,14 @@
                 <img src="${escapeHtml(p.image_url || 'https://placehold.co/600x450/e2e8f0/475569?text=تاک+استور')}" alt="${escapeHtml(p.title)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x450/e2e8f0/475569?text=تاک+استور'" />
                 ${p.is_sold ? `<div class="absolute inset-0 bg-slate-950/70 flex items-center justify-center"><span class="bg-rose-600 text-white text-xs font-black px-3.5 py-1.5 rounded-xl">فروخته شد</span></div>` : ''}
                 ${hasDiscount && !p.is_sold ? `<span class="absolute top-2.5 right-2.5 bg-rose-600 text-white text-[11px] font-black px-2 py-0.5 rounded-lg">${toPersianDigits(discountPct)}٪ تخفیف</span>` : ''}
+                <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                  <button type="button" onclick="toggleFavorite('${p.id}')" title="علاقه‌مندی" class="w-8 h-8 rounded-full bg-white/90 text-rose-600 flex items-center justify-center shadow cursor-pointer">
+                    <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart text-sm"></i>
+                  </button>
+                  <button type="button" onclick="shareProduct('${p.id}')" title="اشتراک‌گذاری" class="w-8 h-8 rounded-full bg-white/90 text-slate-700 flex items-center justify-center shadow cursor-pointer">
+                    <i class="fa-solid fa-share-nodes text-xs"></i>
+                  </button>
+                </div>
                 <span class="absolute bottom-2.5 left-2.5 bg-slate-900/80 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">سایز: ${escapeHtml(p.size || '-')}</span>
               </div>
               <div class="p-3.5 space-y-2">
@@ -1577,6 +1830,7 @@
                   <span class="text-teal-700 font-bold bg-teal-50 px-2 py-0.5 rounded-md">${escapeHtml(p.category || 'پوشاک')}</span>
                   <span class="text-slate-500 font-semibold">${escapeHtml(p.condition || '')}</span>
                 </div>
+                ${specialBadge ? `<div class="inline-block bg-amber-100 text-amber-900 text-[10px] font-extrabold px-2 py-0.5 rounded-md">⚡ ${escapeHtml(specialBadge)}</div>` : ''}
                 <h3 class="text-sm font-extrabold text-slate-900 line-clamp-1">${formatWithHashtags(p.title)}</h3>
                 <div class="flex items-center gap-1.5 text-[11px] text-slate-600">
                   <i class="fa-solid fa-store text-slate-400"></i>
@@ -1591,9 +1845,12 @@
                 ${hasDiscount ? `<div class="text-[11px] text-slate-400 line-through">${formatPrice(p.original_price)} تومان</div>` : ''}
                 <div class="text-sm font-black text-slate-900">${formatPrice(p.price)} <span class="text-[11px] font-normal text-slate-500">تومان</span></div>
               </div>
-              <button type="button" onclick="openProductModal('${p.id}')" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition cursor-pointer">
-                مشاهده و خرید
-              </button>
+              <div class="flex items-center gap-1.5">
+                ${!p.is_sold ? `<button type="button" onclick="addToCart('${p.id}')" title="افزودن به سبد خرید" class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black px-2.5 py-2 rounded-xl transition cursor-pointer"><i class="fa-solid fa-cart-plus"></i></button>` : ''}
+                <button type="button" onclick="openProductModal('${p.id}')" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl transition cursor-pointer">
+                  خرید
+                </button>
+              </div>
             </div>
           </article>
         `;
@@ -1604,6 +1861,7 @@
       const p = state.products.find(item => item.id === productId);
       if (!p) return;
       const shop = state.shops.find(s => s.id === p.shop_id);
+      const cleanDesc = (p.description || '').replace(/\[برچسب:.*?\]/g, '').trim();
 
       const body = document.getElementById('product-modal-body');
       body.innerHTML = `
@@ -1613,9 +1871,12 @@
             <span class="inline-block text-xs font-bold bg-teal-50 text-teal-800 px-2.5 py-1 rounded-lg">${escapeHtml(p.category)} • ${escapeHtml(p.condition)}</span>
             <h4 class="text-base sm:text-lg font-black text-slate-900">${formatWithHashtags(p.title)}</h4>
             <div class="text-xs text-slate-600">سایز دقیق: <strong class="text-slate-900">${escapeHtml(p.size)}</strong></div>
-            <p class="text-xs text-slate-600 leading-relaxed">${formatWithHashtags(p.description || 'تضمین اصالت و سلامت کالا توسط غرفه‌دار مهاباد')}</p>
-            <div class="pt-1">
+            <p class="text-xs text-slate-600 leading-relaxed">${formatWithHashtags(cleanDesc || 'تضمین اصالت و سلامت کالا توسط غرفه‌دار مهاباد')}</p>
+            <div class="pt-1 flex items-center justify-between">
               <div class="text-lg font-black text-teal-800">${formatPrice(p.price)} تومان</div>
+              <button type="button" onclick="shareProduct('${p.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer">
+                <i class="fa-solid fa-share-nodes ml-1"></i> اشتراک‌گذاری
+              </button>
             </div>
           </div>
         </div>
@@ -1904,7 +2165,6 @@
       const maxItems = Number(shop.max_items) || 5;
       document.getElementById('active-shop-quota').textContent = `${toPersianDigits(myProducts.length)} از ${maxItems >= 9999 ? 'نامحدود' : toPersianDigits(maxItems)} کالا`;
 
-      // Render Direct Messages for this shop
       const myDms = state.tickets.filter(t => t.role === 'dm' && t.subject && t.subject.includes(`[${shop.id}]`));
       const dmContainer = document.getElementById('seller-dm-list');
       if (myDms.length === 0) {
@@ -2008,6 +2268,10 @@
         const imageUrl = await uploadMediaFile(imgFile, 'products');
 
         const origPriceVal = document.getElementById('prod-original-price').value;
+        const badgeVal = document.getElementById('prod-badge').value;
+        const rawDesc = document.getElementById('prod-desc').value.trim();
+        const finalDesc = badgeVal ? `${rawDesc} [برچسب:${badgeVal}]`.trim() : rawDesc;
+
         const payload = {
           shop_id: shop.id,
           title: document.getElementById('prod-title').value.trim(),
@@ -2016,7 +2280,7 @@
           condition: document.getElementById('prod-condition').value,
           price: Number(document.getElementById('prod-price').value),
           original_price: origPriceVal ? Number(origPriceVal) : null,
-          description: document.getElementById('prod-desc').value.trim(),
+          description: finalDesc,
           image_url: imageUrl,
           is_sold: false
         };
@@ -2336,6 +2600,8 @@
     // 14. BOOTSTRAP APPLICATION
     window.addEventListener('DOMContentLoaded', () => {
       applyDarkMode();
+      updateFavoritesLabel();
+      updateCartBadge();
       initPWA();
       syncAllData(false);
     });
