@@ -2,19 +2,13 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#0f766e" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="تاک استور" />
   <meta name="description" content="تاک استور - مرجع خرید و فروش مستقیم پوشاک و کفش تاناکورا و استوک اورجینال مهاباد" />
   <title>تاک استور | بازارچه آنلاین تاناکورا و استوک مهاباد</title>
-
-  <!-- Standard PWA Manifest & App Icons -->
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230f766e'/%3E%3Cpath d='M126 84V60a30 30 0 00-60 0v24M48 72h96l8 84H40l8-84z' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f766e'/%3E%3Cpath d='M336 224v-64a80 80 0 00-160 0v64M128 192h256l20 224H108l20-224z' fill='none' stroke='%23ffffff' stroke-width='34' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 
   <!-- Google Fonts: Vazirmatn for crisp Persian RTL typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -63,20 +57,8 @@
       background-color: #f8fafc;
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: none;
     }
-    body {
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
-    }
-    @media (min-width: 768px) {
-      body {
-        padding-bottom: 2rem;
-      }
-    }
-    .mobile-bottom-nav {
-      padding-bottom: calc(0.4rem + env(safe-area-inset-bottom));
-    }
+    /* Hide scrollbar for horizontal pill filters */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -84,6 +66,7 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    /* Smooth card hover */
     .product-card {
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
@@ -91,6 +74,7 @@
       transform: translateY(-2px);
       box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.12);
     }
+    /* Pulse animation for live cloud indicator */
     @keyframes pulseDot {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.45; transform: scale(1.25); }
@@ -100,7 +84,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col pb-20 md:pb-8">
 
   <!-- ==================== PWA INSTALL BANNER ==================== -->
   <div id="pwa-install-banner" class="hidden bg-gradient-to-l from-teal-900 via-teal-800 to-emerald-800 text-white px-4 py-2.5 shadow-md">
@@ -111,7 +95,7 @@
         </span>
         <div>
           <span class="font-bold">نسخه اپلیکیشن تاک استور آماده نصب است!</span>
-          <span class="hidden sm:inline text-teal-100 mr-1">اجرای مستقیم و سریع روی صفحه اصلی گوشی شما</span>
+          <span class="hidden sm:inline text-teal-100 mr-1">دسترسی سریع‌تر بدون مرورگر روی گوشی شما</span>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -129,6 +113,7 @@
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
       <div class="flex items-center justify-between gap-2">
+        <!-- Brand Identity (Strictly "تاک استور") -->
         <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('market')">
           <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-teal-700 to-emerald-600 text-white flex items-center justify-center shadow-md shrink-0">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -165,19 +150,19 @@
           </button>
         </nav>
 
-        <!-- Right Controls -->
+        <!-- Right Controls: Live Cloud Status + Sync + Manual Install Guide -->
         <div class="flex items-center gap-2">
           <div id="cloud-status-pill" class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-1.5 rounded-xl text-[11px] font-bold">
             <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
             <span id="cloud-status-text" class="hidden sm:inline">متصل به سرور زنده تاک استور</span>
-            <span id="cloud-status-short" class="sm:hidden">آنلاین</span>
+            <span class="sm:hidden">آنلاین</span>
           </div>
 
           <button type="button" onclick="syncAllData(true)" title="به‌روزرسانی زنده اطلاعات" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition cursor-pointer">
             <i id="sync-icon" class="fa-solid fa-arrows-rotate text-xs"></i>
           </button>
 
-          <button id="header-install-btn" type="button" onclick="triggerInstallOrGuide()" title="نصب اپلیکیشن روی گوشی" class="w-9 h-9 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 flex items-center justify-center transition cursor-pointer">
+          <button type="button" onclick="openInstallGuideModal()" title="راهنمای نصب روی گوشی" class="w-9 h-9 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 flex items-center justify-center transition cursor-pointer">
             <i class="fa-solid fa-mobile-screen text-xs"></i>
           </button>
         </div>
@@ -188,8 +173,11 @@
   <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 sm:pt-6">
 
-    <!-- TAB 1: MARKETPLACE -->
+    <!-- ============================================================ -->
+    <!-- TAB 1: MARKETPLACE (ویترین بازار) -->
+    <!-- ============================================================ -->
     <section id="tab-market" class="tab-panel space-y-5">
+      <!-- Hero Trust Banner -->
       <div class="bg-gradient-to-l from-teal-900 via-teal-800 to-slate-900 rounded-3xl p-5 sm:p-7 text-white shadow-lg relative overflow-hidden">
         <div class="relative z-10 max-w-2xl space-y-3">
           <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-xs px-3 py-1 rounded-full text-xs font-semibold text-teal-100">
@@ -255,7 +243,9 @@
       <div id="marketplace-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
     </section>
 
-    <!-- TAB 2: VERIFIED SHOPS DIRECTORY -->
+    <!-- ============================================================ -->
+    <!-- TAB 2: VERIFIED SHOPS DIRECTORY (غرفه‌های تاییدشده) -->
+    <!-- ============================================================ -->
     <section id="tab-shops" class="tab-panel hidden space-y-5">
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -270,8 +260,12 @@
       <div id="verified-shops-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- TAB 3: SELLER DASHBOARD -->
+    <!-- ============================================================ -->
+    <!-- TAB 3: SELLER DASHBOARD (پنل غرفه‌دار و احراز هویت) -->
+    <!-- ============================================================ -->
     <section id="tab-seller" class="tab-panel hidden space-y-6">
+
+      <!-- Seller Mode Switcher -->
       <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-base sm:text-lg font-black text-slate-900">پنل اختصاصی غرفه‌داران تاک استور</h2>
@@ -289,7 +283,7 @@
 
       <!-- VIEW A: EXISTING SELLER LOGIN & STUDIO -->
       <div id="seller-login-view" class="space-y-6">
-        <div id="seller-login-card" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs max-w-xl mx-auto">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs max-w-xl mx-auto">
           <h3 class="text-base font-extrabold text-slate-900 mb-1">ورود سریع غرفه‌دار</h3>
           <p class="text-xs text-slate-500 mb-4">شماره موبایلی که هنگام ثبت غرفه وارد کرده‌اید را بنویسید:</p>
           <form onsubmit="handleSellerLogin(event)" class="flex flex-col sm:flex-row gap-2.5">
@@ -300,8 +294,9 @@
           </form>
         </div>
 
-        <!-- Active Seller Workspace -->
+        <!-- Active Seller Workspace (Hidden until logged in) -->
         <div id="seller-workspace" class="hidden space-y-6">
+          <!-- Shop Status & Quota Header -->
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div class="space-y-1.5">
@@ -429,6 +424,7 @@
               </div>
             </div>
 
+            <!-- Owner Payout & Subscription Card Box -->
             <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-2 gap-4 items-center">
               <div class="space-y-2">
                 <div class="text-xs text-amber-300 font-bold">اطلاعات واریز حق اشتراک (به نام: احسان صلاحی)</div>
@@ -504,6 +500,7 @@
             <input id="reg-address" type="text" required placeholder="مهاباد، بازارچه تاناکورا / خیابان ...، پلاک ..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-teal-600" />
           </div>
 
+          <!-- Mandatory KYC Image Uploads -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
             <div class="border border-dashed border-slate-300 rounded-2xl p-3.5 bg-slate-50 space-y-2">
               <label class="block text-xs font-extrabold text-slate-800">۱. تصویر کارت ملی *</label>
@@ -524,6 +521,7 @@
             </div>
           </div>
 
+          <!-- Mandatory Selfie Statement Box -->
           <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2">
             <div class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
               <i class="fa-solid fa-file-signature"></i>
@@ -545,8 +543,11 @@
       </div>
     </section>
 
-    <!-- TAB 4: SUPPORT & ORDER TRACKING -->
+    <!-- ============================================================ -->
+    <!-- TAB 4: SUPPORT & ORDER TRACKING (پشتیبانی و پیگیری) -->
+    <!-- ============================================================ -->
     <section id="tab-support" class="tab-panel hidden space-y-6">
+      <!-- Real Contact Card -->
       <div class="bg-gradient-to-l from-slate-900 to-teal-900 text-white rounded-3xl p-5 sm:p-6 shadow-md">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="space-y-1.5">
@@ -568,6 +569,7 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Track Orders & Tickets by Phone -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
           <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
             <i class="fa-solid fa-truck-fast text-teal-700"></i>
@@ -584,6 +586,7 @@
           </div>
         </div>
 
+        <!-- Submit Support Ticket / Custom Request -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
           <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
             <i class="fa-solid fa-envelope-open-text text-amber-600"></i>
@@ -609,8 +612,11 @@
       </div>
     </section>
 
-    <!-- TAB 5: ADMIN PANEL -->
+    <!-- ============================================================ -->
+    <!-- TAB 5: ADMIN PANEL (پنل مدیریت کل - محافظت‌شده با پین) -->
+    <!-- ============================================================ -->
     <section id="tab-admin" class="tab-panel hidden space-y-6">
+      <!-- Admin PIN Gate -->
       <div id="admin-lock-screen" class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs max-w-md mx-auto text-center space-y-4">
         <div class="w-14 h-14 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center mx-auto text-xl">
           <i class="fa-solid fa-lock"></i>
@@ -627,7 +633,9 @@
         </form>
       </div>
 
+      <!-- Unlocked Admin Dashboard -->
       <div id="admin-dashboard" class="hidden space-y-6">
+        <!-- Admin Top Bar & PIN Change -->
         <div class="bg-slate-900 text-white p-4 sm:p-5 rounded-2xl flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-black">داشبورد مدیریت کل تاک استور</h2>
@@ -640,6 +648,7 @@
           </div>
         </div>
 
+        <!-- KPI Stats -->
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
           <div class="bg-white p-4 rounded-2xl border border-slate-200">
             <div class="text-xs text-slate-500">کل غرفه‌ها</div>
@@ -663,6 +672,7 @@
           </div>
         </div>
 
+        <!-- 1. Shop KYC Verification Queue -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
           <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
             <i class="fa-solid fa-id-card-clip text-teal-700"></i>
@@ -671,6 +681,7 @@
           <div id="admin-shops-list" class="space-y-4"></div>
         </div>
 
+        <!-- 2. Orders Management -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
           <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
             <i class="fa-solid fa-box-open text-indigo-700"></i>
@@ -679,6 +690,7 @@
           <div id="admin-orders-list" class="space-y-3"></div>
         </div>
 
+        <!-- 3. Support Tickets & Subscription Receipts -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
           <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
             <i class="fa-solid fa-comments text-amber-600"></i>
@@ -687,6 +699,7 @@
           <div id="admin-tickets-list" class="space-y-3"></div>
         </div>
 
+        <!-- 4. Ready Outreach Pitch Generator for Mahabad Telegram Channels -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-base font-black text-slate-900">متن آماده تبلیغ و جذب مغازه‌داران در کانال‌های مهاباد</h3>
@@ -713,7 +726,7 @@
   </footer>
 
   <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
-  <nav class="mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 pt-1.5 px-1 shadow-lg">
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 grid grid-cols-5 py-1.5 px-1 shadow-lg">
     <button type="button" data-tab="market" onclick="switchTab('market')" class="mobile-nav-btn text-teal-700 flex flex-col items-center justify-center py-1 text-[10px] font-bold">
       <i class="fa-solid fa-store text-base mb-0.5"></i>
       <span>ویترین</span>
@@ -767,14 +780,11 @@
           <div class="font-extrabold text-sky-900"><i class="fa-brands fa-apple ml-1"></i> گوشی‌های آیفون (مرورگر Safari):</div>
           <p>دکمه <strong>Share</strong> (مربع و فلش رو به بالا) در پایین صفحه را بزنید و گزینه <strong>Add to Home Screen</strong> را انتخاب کنید.</p>
         </div>
-        <div class="p-3 bg-amber-50 border border-amber-200 rounded-2xl text-[11px] text-amber-900">
-          نکته: برای فعال شدن نصب خودکار و تمام‌صفحه، فایل‌ها را از طریق آدرس اینترنتی HTTPS (مانند GitHub Pages، Netlify یا Vercel) باز کنید.
-        </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== IMAGE LIGHTBOX MODAL ==================== -->
+  <!-- ==================== IMAGE LIGHTBOX MODAL (FOR KYC INSPECTION) ==================== -->
   <div id="image-lightbox" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4" onclick="this.classList.add('hidden')">
     <img id="lightbox-img" src="" alt="بزرگ‌نمایی مدرک" class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl border-2 border-white/20" />
   </div>
@@ -800,7 +810,6 @@
       selectedCategory: 'all',
       selectedShopFilter: null,
       activeSellerShop: null,
-      savedSellerPhone: localStorage.getItem('tak_store_seller_phone') || '',
       adminUnlocked: false,
       adminPin: localStorage.getItem('tak_store_admin_pin') || '1234',
       deferredInstallPrompt: null
@@ -844,10 +853,6 @@
     }
 
     function copyText(text, successMsg) {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(() => showToast(successMsg || 'کپی شد'));
-        return;
-      }
       const ta = document.createElement('textarea');
       ta.value = text;
       document.body.appendChild(ta);
@@ -863,70 +868,67 @@
       document.getElementById('image-lightbox').classList.remove('hidden');
     }
 
-    // 4. STANDARD PWA SETUP (CONNECTS TO ./sw.js AND ./manifest.json)
+    // 4. PWA MANIFEST & SERVICE WORKER SETUP
     function initPWA() {
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      if (isStandalone) {
-        const headerInstallBtn = document.getElementById('header-install-btn');
-        if (headerInstallBtn) headerInstallBtn.classList.add('hidden');
-      }
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0f766e"/><path d="M336 224v-64a80 80 0 00-160 0v64M128 192h256l20 224H108l20-224z" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
 
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      const manifest = {
+        name: 'تاک استور',
+        short_name: 'تاک استور',
+        description: 'بازارچه آنلاین تاناکورا و استوک مهاباد',
+        start_url: window.location.href,
+        display: 'standalone',
+        dir: 'rtl',
+        lang: 'fa',
+        theme_color: '#0f766e',
+        background_color: '#f8fafc',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+
+      // Register minimal Service Worker when running on http/https
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+        const swCode = `
+          self.addEventListener('install', e => self.skipWaiting());
+          self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+          self.addEventListener('fetch', e => {});
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
       }
 
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         state.deferredInstallPrompt = e;
-        if (!isStandalone) {
-          document.getElementById('pwa-install-banner').classList.remove('hidden');
+        document.getElementById('pwa-install-banner').classList.remove('hidden');
+      });
+
+      document.getElementById('pwa-install-btn').addEventListener('click', async () => {
+        if (!state.deferredInstallPrompt) {
+          openInstallGuideModal();
+          return;
         }
-      });
-
-      window.addEventListener('appinstalled', () => {
+        state.deferredInstallPrompt.prompt();
+        const { outcome } = await state.deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          document.getElementById('pwa-install-banner').classList.add('hidden');
+          showToast('اپلیکیشن تاک استور با موفقیت نصب شد!');
+        }
         state.deferredInstallPrompt = null;
-        document.getElementById('pwa-install-banner').classList.add('hidden');
-        showToast('اپلیکیشن تاک استور با موفقیت نصب شد!');
-      });
-
-      document.getElementById('pwa-install-btn').addEventListener('click', triggerInstallOrGuide);
-
-      window.addEventListener('online', () => {
-        updateConnectionBadge(true);
-        syncAllData(false);
-      });
-      window.addEventListener('offline', () => {
-        updateConnectionBadge(false);
-        showToast('اتصال اینترنت قطع شد. حالت آفلاین فعال است.', 'warning');
       });
     }
 
-    async function triggerInstallOrGuide() {
-      if (!state.deferredInstallPrompt) {
-        document.getElementById('install-guide-modal').classList.remove('hidden');
-        return;
-      }
-      state.deferredInstallPrompt.prompt();
-      const { outcome } = await state.deferredInstallPrompt.userChoice;
-      if (outcome === 'accepted') {
-        document.getElementById('pwa-install-banner').classList.add('hidden');
-      }
-      state.deferredInstallPrompt = null;
-    }
-
-    function updateConnectionBadge(isOnline) {
-      const statusDot = document.getElementById('cloud-status-dot');
-      const statusText = document.getElementById('cloud-status-text');
-      const statusShort = document.getElementById('cloud-status-short');
-      if (isOnline) {
-        statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 live-dot';
-        statusText.textContent = 'متصل به سرور زنده تاک استور';
-        statusShort.textContent = 'آنلاین';
-      } else {
-        statusDot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        statusText.textContent = 'حالت آفلاین';
-        statusShort.textContent = 'آفلاین';
-      }
+    function openInstallGuideModal() {
+      document.getElementById('install-guide-modal').classList.remove('hidden');
     }
 
     // 5. CLIENT-SIDE IMAGE COMPRESSION & SUPABASE STORAGE UPLOAD
@@ -973,7 +975,9 @@
           const { data } = db.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
           if (data && data.publicUrl) return data.publicUrl;
         }
-      } catch (err) {}
+      } catch (err) {
+        // Fallback below if storage policy is restricted
+      }
       return dataUrl;
     }
 
@@ -989,9 +993,11 @@
       }
     }
 
-    // 6. CLOUD DATA SYNCHRONIZATION
+    // 6. CLOUD DATA SYNCHRONIZATION (SUPABASE LIVE TABLES)
     async function syncAllData(manual = false) {
       const syncIcon = document.getElementById('sync-icon');
+      const statusDot = document.getElementById('cloud-status-dot');
+      const statusText = document.getElementById('cloud-status-text');
       syncIcon.classList.add('fa-spin');
 
       try {
@@ -1010,17 +1016,10 @@
         state.orders = ordersRes.data || [];
         state.tickets = ticketsRes.data || [];
 
-        updateConnectionBadge(true);
+        statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 live-dot';
+        statusText.textContent = 'متصل به سرور زنده تاک استور';
 
-        // Auto-restore seller session if saved in app storage
-        if (!state.activeSellerShop && state.savedSellerPhone) {
-          const restored = state.shops.find(s => s.phone === state.savedSellerPhone);
-          if (restored) {
-            state.activeSellerShop = restored;
-            document.getElementById('seller-login-phone').value = restored.phone;
-          }
-        }
-
+        // Refresh active seller if logged in
         if (state.activeSellerShop) {
           const updated = state.shops.find(s => s.id === state.activeSellerShop.id);
           if (updated) {
@@ -1035,7 +1034,8 @@
 
         if (manual) showToast('اطلاعات با سرور زنده تاک استور همگام‌سازی شد.');
       } catch (err) {
-        updateConnectionBadge(false);
+        statusDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        statusText.textContent = 'خطا در اتصال به سرور';
         if (manual) showToast('خطا در دریافت اطلاعات از سرور. اینترنت را بررسی کنید.', 'error');
       } finally {
         syncIcon.classList.remove('fa-spin');
@@ -1357,11 +1357,10 @@
           uploadMediaFile(selfieFile, 'kyc-selfie')
         ]);
 
-        const phone = document.getElementById('reg-phone').value.trim();
         const shopPayload = {
           name: document.getElementById('reg-shop-name').value.trim(),
           owner_name: document.getElementById('reg-owner-name').value.trim(),
-          phone,
+          phone: document.getElementById('reg-phone').value.trim(),
           address: document.getElementById('reg-address').value.trim(),
           category: document.getElementById('reg-category').value,
           plan: 'free',
@@ -1381,9 +1380,6 @@
         ['preview-nid', 'preview-license', 'preview-selfie'].forEach(id => document.getElementById(id).classList.add('hidden'));
 
         state.activeSellerShop = data;
-        state.savedSellerPhone = phone;
-        localStorage.setItem('tak_store_seller_phone', phone);
-
         await syncAllData(false);
         toggleSellerView('login');
         renderSellerWorkspace();
@@ -1406,17 +1402,12 @@
         return;
       }
       state.activeSellerShop = found;
-      state.savedSellerPhone = phone;
-      localStorage.setItem('tak_store_seller_phone', phone);
       renderSellerWorkspace();
       showToast(`خوش آمدید، ${found.name}`);
     }
 
     function logoutSeller() {
       state.activeSellerShop = null;
-      state.savedSellerPhone = '';
-      localStorage.removeItem('tak_store_seller_phone');
-      document.getElementById('seller-login-card').classList.remove('hidden');
       document.getElementById('seller-workspace').classList.add('hidden');
     }
 
@@ -1424,7 +1415,6 @@
       const shop = state.activeSellerShop;
       if (!shop) return;
 
-      document.getElementById('seller-login-card').classList.add('hidden');
       document.getElementById('seller-workspace').classList.remove('hidden');
       document.getElementById('active-shop-name').textContent = shop.name;
       document.getElementById('active-shop-meta').textContent = `مدیریت: ${shop.owner_name} • تماس: ${shop.phone} • آدرس: ${shop.address}`;
@@ -1448,6 +1438,7 @@
       const maxItems = Number(shop.max_items) || 5;
       document.getElementById('active-shop-quota').textContent = `${toPersianDigits(myProducts.length)} از ${maxItems >= 9999 ? 'نامحدود' : toPersianDigits(maxItems)} کالا`;
 
+      // Render Seller's Own Products
       const prodContainer = document.getElementById('seller-products-list');
       if (myProducts.length === 0) {
         prodContainer.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-slate-400">هنوز کالایی ثبت نکرده‌اید. از فرم بالا اولین کالای خود را اضافه کنید.</div>`;
@@ -1476,6 +1467,7 @@
         `).join('');
       }
 
+      // Render Seller's Orders
       const myOrders = state.orders.filter(o => o.shop_id === shop.id);
       const ordContainer = document.getElementById('seller-orders-list');
       if (myOrders.length === 0) {
@@ -1689,6 +1681,7 @@
       document.getElementById('kpi-total-orders').textContent = toPersianDigits(state.orders.length);
       document.getElementById('kpi-open-tickets').textContent = toPersianDigits(state.tickets.filter(t => t.status === 'open').length);
 
+      // Render Shops KYC Queue
       const shopsList = document.getElementById('admin-shops-list');
       if (state.shops.length === 0) {
         shopsList.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">هنوز غرفه‌ای ثبت نشده است.</div>`;
@@ -1721,6 +1714,7 @@
               </div>
             </div>
 
+            <!-- KYC Photos Thumbnails (Click to Zoom) -->
             <div class="grid grid-cols-3 gap-3 pt-1">
               <div class="space-y-1">
                 <div class="text-[11px] font-bold text-slate-500">کارت ملی (کلیک برای بزرگ‌نمایی):</div>
@@ -1739,6 +1733,7 @@
         `).join('');
       }
 
+      // Render Orders List
       const ordersList = document.getElementById('admin-orders-list');
       if (state.orders.length === 0) {
         ordersList.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">هنوز سفارشی ثبت نشده است.</div>`;
@@ -1762,6 +1757,7 @@
         `).join('');
       }
 
+      // Render Tickets List
       const ticketsList = document.getElementById('admin-tickets-list');
       if (state.tickets.length === 0) {
         ticketsList.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">تیکتی ثبت نشده است.</div>`;
